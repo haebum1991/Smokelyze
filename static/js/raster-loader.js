@@ -419,7 +419,11 @@ export async function fetchAuthenticatedImage(url, sourceId) {
         }
     }
     const res = await fetch(url, fetchOptions);
-    if (!res.ok) throw new Error(`Image fetch failed: ${res.status}`);
+    if (!res.ok) {
+        const err = new Error(`Image fetch failed: ${res.status}`);
+        err.status = res.status;
+        throw err;
+    }
     const blob = await res.blob();
     const blobUrl = URL.createObjectURL(blob);
     if (sourceId) pendingBlobUrls[sourceId] = blobUrl;
@@ -898,7 +902,7 @@ async function loadRasterData(isoDate, config, urlFn, labelType) {
             }
 
             if (cb && cb.checked) {
-                showLoaderError(cfg.sourceId, isoDate, isHourly);
+                showLoaderError(cfg.sourceId, isoDate, isHourly, e.status ?? utils.failedStatus.get(jsonUrl) ?? 0);
             }
         }
     }

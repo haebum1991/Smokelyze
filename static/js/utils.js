@@ -265,12 +265,15 @@ export function mercatorToLngLat(x, y) {
 }
 
 
-const NEGATIVE_CACHE_TTL = 15 * 60 * 1000; // 15 minutes
+const NEGATIVE_CACHE_TTL = 15 * 60 * 1000; // 15 minutes (404: file does not exist)
+const TEMP_FAILURE_TTL = 30 * 1000; // 30 seconds (login/server/network errors can recover)
 export const failedUrls = new Map();
+export const failedStatus = new Map(); // url -> last HTTP status (0: network or parse error)
 
 export function isRecentlyFailed(url) {
   if (!failedUrls.has(url)) return false;
-  if (Date.now() - failedUrls.get(url) < NEGATIVE_CACHE_TTL) return true;
+  const ttl = failedStatus.get(url) === 404 ? NEGATIVE_CACHE_TTL : TEMP_FAILURE_TTL;
+  if (Date.now() - failedUrls.get(url) < ttl) return true;
   failedUrls.delete(url);
   return false;
 }
@@ -292,14 +295,16 @@ export async function fetchJson(url, fallback) {
     }
   }
 
+  failedStatus.delete(url);
   try {
     const res = await fetch(url, fetchOptions);
     if (!res.ok) {
-      failedUrls.set(url, Date.now());
+      failedStatus.set(url, res.status);
       throw new Error(`HTTP ${res.status}`);
     }
     return await res.json();
   } catch (err) {
+    if (!failedStatus.has(url)) failedStatus.set(url, 0);
     console.error("Error fetching", url, err);
     failedUrls.set(url, Date.now());
     return fallback;

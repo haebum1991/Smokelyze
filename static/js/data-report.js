@@ -6,7 +6,7 @@
 import { auth, onAuthStateChanged } from "./fb-init.js";
 import { updateAuthButton } from "./signin.js";
 import { fetchGeoJSON } from "./loader-fetch.js";
-import { ESML, showAuthOverlay } from "./utils.js";
+import { ESML, showAuthOverlay, failedStatus } from "./utils.js";
 import { logUserAction } from "./fb-logging.js";
 import { toggleSpinner } from "./loader-ui.js";
 import { downloadFile } from "./ui-download.js";
@@ -363,12 +363,15 @@ async function loadStateData(datasetId, state, config, years) {
     const safeState = state.replace(/ /g, "_");
     const { main, historical, splitYear } = config.sources;
 
-    const fetches = years.map(yr => {
+    const urls = years.map(yr => {
         const sourceDir = (historical && splitYear && yr < splitYear) ? historical : main;
-        return fetchGeoJSON(`/data_by_state/${sourceDir}/${yr}/data_by_state_${safeState}.geojson.gz`)
-            .catch(() => null);
+        return `/data_by_state/${sourceDir}/${yr}/data_by_state_${safeState}.geojson.gz`;
     });
-    const results = await Promise.all(fetches);
+    const results = await Promise.all(urls.map(url => fetchGeoJSON(url).catch(() => null)));
+
+    // 404 means no file for that year. Any other failure would make the report incomplete.
+    const failedUrl = urls.find((url, i) => !results[i] && failedStatus.get(url) !== 404);
+    if (failedUrl) throw new Error(`Failed to load ${failedUrl} (status: ${failedStatus.get(failedUrl)})`);
 
     let flatData = [];
     for (const geoData of results) {
@@ -387,6 +390,22 @@ async function loadStateData(datasetId, state, config, years) {
 
     stateDataCache[cacheKey] = flatData;
     return flatData;
+}
+
+/**
+ * Returns a message when the selected years/dates cannot produce a report, otherwise ""
+ */
+function getPeriodError(period, config, selectedYears) {
+    if (period === "by_year") {
+        return selectedYears.length === 0 ? "Please select at least one year." : "";
+    }
+    const start = document.getElementById("DatadbReportTableDateStart").value;
+    const end = document.getElementById("DatadbReportTableDateEnd").value;
+    if (start && end && start > end) return "Start date cannot be after end date.";
+    if (selectedYears.length === 0) {
+        return `No data for the selected dates. Available years: ${Math.min(...config.years)}-${Math.max(...config.years)}.`;
+    }
+    return "";
 }
 
 /**
@@ -430,8 +449,9 @@ async function generateReport() {
             selectedYears = config.years.filter(yr => yr >= startYr && yr <= endYr);
         }
 
-        if (selectedYears.length === 0) {
-            alert("Please select at least one year.");
+        const periodError = getPeriodError(period, config, selectedYears);
+        if (periodError) {
+            alert(periodError);
             return;
         }
 
@@ -480,7 +500,7 @@ async function generateReport() {
 
     } catch (err) {
         console.error("Report generation failed:", err);
-        alert("An error occurred while generating the report.");
+        alert("Failed to generate the report. Some data could not be loaded. Please try again later.");
     } finally {
         toggleSpinner(false);
         btn.textContent = originalText;
@@ -845,8 +865,9 @@ async function downloadAllReportsCSV() {
             selectedYears = config.years.filter(yr => yr >= startYr && yr <= endYr);
         }
 
-        if (selectedYears.length === 0) {
-            alert("Please select at least one year.");
+        const periodError = getPeriodError(period, config, selectedYears);
+        if (periodError) {
+            alert(periodError);
             return;
         }
 
@@ -911,7 +932,7 @@ async function downloadAllReportsCSV() {
 
     } catch (err) {
         console.error("Batch report generation failed:", err);
-        alert("An error occurred while generating all reports.");
+        alert("Failed to generate the reports. Some data could not be loaded. Please try again later.");
     } finally {
         toggleSpinner(false);
         btn.textContent = originalText;

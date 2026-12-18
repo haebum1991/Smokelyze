@@ -93,7 +93,9 @@ title: ""
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
                 body: searchParams.toString()
             })
-                .then(() => {
+                .then((response) => {
+                    // fetch() does not reject on HTTP errors (404, 500, ...)
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     submitBtn.style.display = "none";
                     submitSuccess.style.display = "block";
                     submitError.style.display = "none";

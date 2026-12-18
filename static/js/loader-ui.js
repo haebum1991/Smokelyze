@@ -35,7 +35,35 @@ export function toggleSpinner(show, text = "", dim = false) {
     }
 }
 
+const MAX_VISIBLE_TOASTS = 5;
+
+// Shared container: simultaneous toasts are listed vertically instead of covering each other
+function getToastContainer() {
+    let container = document.getElementById("ErrorToastContainer");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "ErrorToastContainer";
+        Object.assign(container.style, {
+            position: "fixed",
+            top: "40%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "0.8rem",
+            zIndex: "calc(var(--z-highest) + 1)",
+            pointerEvents: "none"
+        });
+        document.body.appendChild(container);
+    }
+    return container;
+}
+
 export function showErrorToast(message, type = "error") {
+    const container = getToastContainer();
+    while (container.children.length >= MAX_VISIBLE_TOASTS) container.firstElementChild.remove();
+
     const toast = document.createElement("div");
     toast.innerHTML = message;
 
@@ -43,24 +71,19 @@ export function showErrorToast(message, type = "error") {
     if (type === "info") bgColor = "rgba(106, 17, 203, 0.9)"; // Purple
 
     Object.assign(toast.style, {
-        position: "fixed",
         textAlign: "center",
-        top: "40%",
-        left: "50%",
-        transform: "translate(-50%, -50%)",
         backgroundColor: bgColor,
         color: "white",
         padding: "1rem 2rem",
         borderRadius: "0.5rem",
         boxShadow: "0 0.2rem 1rem rgba(0,0,0,0.2)",
-        zIndex: "calc(var(--z-highest) + 1)",
         fontSize: "1.6rem",
         fontWeight: "bold",
         pointerEvents: "none",
         transition: "opacity 0.3s ease"
     });
 
-    document.body.appendChild(toast);
+    container.appendChild(toast);
 
     setTimeout(() => {
         toast.style.opacity = "0";
@@ -70,7 +93,29 @@ export function showErrorToast(message, type = "error") {
     }, 3000);
 }
 
-export function showLoaderError(sourceKey, isoDate, isHourlyFlag = null) {
+// Errors already shown for the current date/time/dataset (sourceKey -> message key).
+// Prevents old errors from popping up again whenever another layer is toggled.
+const shownLoaderErrors = new Map();
+let loaderErrorContext = "";
+
+export function syncLoaderErrorContext(isoDate) {
+    const hour = document.getElementById("timePicker")?.value || "";
+    const dataset = document.getElementById("MapDataSelect")?.value || "";
+    const context = `${isoDate}|${hour}|${dataset}`;
+    if (context !== loaderErrorContext) {
+        loaderErrorContext = context;
+        shownLoaderErrors.clear();
+    }
+}
+
+export function clearLoaderError(...sourceKeys) {
+    sourceKeys.forEach(key => shownLoaderErrors.delete(key));
+}
+
+/**
+ * @param {number} status - HTTP status of the failed request (404: no data, 0/undefined: network or processing error)
+ */
+export function showLoaderError(sourceKey, isoDate, isHourlyFlag = null, status = 404) {
     let displayName = "";
     try {
         const cleanKey = sourceKey.replace(/_/g, "-");
@@ -127,6 +172,12 @@ export function showLoaderError(sourceKey, isoDate, isHourlyFlag = null) {
         console.error("Failed to lookup displayName", err);
     }
 
+    // Layers without a template (e.g. AirFuse): use the checkbox label
+    if (!displayName) {
+        const label = document.getElementById(`layer-${sourceKey.replace(/_/g, "-")}`)?.closest("label");
+        displayName = (label?.textContent || "").replace(/\(.*\)/, "").trim();
+    }
+
     if (!displayName) {
         displayName = sourceKey;
     }
@@ -153,6 +204,22 @@ export function showLoaderError(sourceKey, isoDate, isHourlyFlag = null) {
             const hourVal = timePicker.value;
             dateStr = `${isoDate} ${String(hourVal).padStart(2, "0")}:00`;
         }
+    }
+
+    const errorKey = `${dateStr}|${status}`;
+    if (shownLoaderErrors.get(sourceKey) === errorKey) return;
+    shownLoaderErrors.set(sourceKey, errorKey);
+
+    if (status === 401) {
+        showErrorToast(`Login required or session expired. Please log in again to load ${utils.ESML(displayName)}.`);
+        return;
+    }
+    if (status !== 404) {
+        showErrorToast(`
+          Failed to load ${utils.ESML(displayName)} (${utils.ESML(dateStr)}).
+          <br>
+          This is a server or connection problem. Please try again in a minute.`);
+        return;
     }
 
     showErrorToast(`

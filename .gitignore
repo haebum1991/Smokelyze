@@ -5,6 +5,7 @@ themes/
 .RData
 .Rhistory
 .hugo_build.lock
+deno.lock
 Smokelyze.Rproj
 
 # Local Netlify folder

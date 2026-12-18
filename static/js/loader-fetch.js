@@ -9,6 +9,7 @@ import { auth } from "./fb-init.js";
 export async function fetchGeoJSON(url) {
     if (utils.isRecentlyFailed && utils.isRecentlyFailed(url)) return null;
 
+    utils.failedStatus.delete(url);
     try {
         const fetchOptions = {};
 
@@ -27,6 +28,7 @@ export async function fetchGeoJSON(url) {
         const res = await fetch(url, fetchOptions);
         if (!res.ok) {
             if (utils.failedUrls) utils.failedUrls.set(url, Date.now());
+            utils.failedStatus.set(url, res.status);
             return null;
         }
 
@@ -44,12 +46,14 @@ export async function fetchGeoJSON(url) {
 
         if (!parsed || typeof parsed !== "object") {
             console.warn("Invalid JSON structure from " + url);
+            utils.failedStatus.set(url, 0);
             return null;
         }
 
         return parsed;
     } catch (e) {
         console.warn("fetchGeoJSON failed for " + url, e);
+        utils.failedStatus.set(url, 0);
         return null;
     }
 }

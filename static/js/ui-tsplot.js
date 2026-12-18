@@ -307,11 +307,12 @@ function getLayerDatasetName(cfg) {
     return "Model Dataset";
 }
 
-function openTSLayerPicker(lng, lat, supportedList) {
+// layerList: every active layer that supports the plot. Layers with noDataMsg are listed but disabled.
+function openTSLayerPicker(lng, lat, layerList) {
     if (!layerPickerOverlay || !layerPickerList) return;
 
     layerPickerList.replaceChildren();
-    supportedList.forEach(cfg => {
+    layerList.forEach(cfg => {
         const itemBtn = document.createElement("button");
         itemBtn.className = "tsplot-layer-option-btn";
 
@@ -324,10 +325,16 @@ function openTSLayerPicker(lng, lat, supportedList) {
                 <span style="font-size:1.4rem; font-weight:bold; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${cfg.title}</span>
                 <span style="font-size:1.2rem;">${subtitle}</span>
             </div>
+            ${cfg.noDataMsg ? `<span style="font-size:1.2rem; font-weight:bold; margin-right:0.8rem; white-space:nowrap;">${cfg.noDataMsg}</span>` : ""}
             <span style="font-size:1.2rem; font-weight:bold; padding:0.2rem 0.6rem; border-radius:var(--border-radius-0p8rem); border:0.1rem solid currentColor; white-space:nowrap;">
                 ${badgeText}
             </span>
         `;
+
+        if (cfg.noDataMsg) {
+            itemBtn.disabled = true;
+            Object.assign(itemBtn.style, { opacity: "0.5", pointerEvents: "none" });
+        }
 
         itemBtn.addEventListener("click", () => {
             hideTSLayerPicker();
@@ -681,11 +688,11 @@ if (tsplotBtn) {
         // Show time-series profile for the clicked coordinate
         if (state.pendingLngLat) {
             const { lng, lat } = state.pendingLngLat;
-            const { supported } = getActiveLayerContexts({ lng, lat });
+            const { supported, candidates } = getActiveLayerContexts({ lng, lat });
 
-            // If 2 or more supported layers are active, open the Layer Picker modal first!
-            if (supported.length >= 2) {
-                openTSLayerPicker(lng, lat, supported);
+            // If 2 or more layers are active (and at least one has data here), open the Layer Picker modal first!
+            if (supported.length >= 1 && candidates.length >= 2) {
+                openTSLayerPicker(lng, lat, candidates);
             } else if (supported.length === 1) {
                 // Exactly 1 supported layer active -> open TS plot directly
                 showTSProfile(lng, lat, null, null, supported[0].sourceId);
@@ -827,13 +834,19 @@ function getActiveLayerContexts(targetLngLat = null) {
         }
     });
 
-    const supported = [];
+    const candidates = []; // supported layer types, with or without data at this location
     const unsupported = [];
     const coords = targetLngLat || state.pendingLngLat;
 
-    // Find the single closest rendered station feature to the clicked coordinate
+    // Find the closest rendered station to the clicked coordinate, plus the closest feature of each layer.
+    // (Daily / hourly / model layers carry different fields, so each layer must be checked on its own feature)
     let closestFeature = null;
     let minDistanceSq = Infinity;
+    const closestByLayer = new Map();
+    const getStationIds = (f) => [f.properties?.AQS, f.properties?.AQS_PM, f.properties?.AQS_O3]
+        .map(aqs => String(aqs ?? "").trim())
+        .filter(aqs => aqs && aqs !== "NA")
+        .map(aqs => aqs.padStart(9, "0")); // IDs may contain letters (e.g. 32005TRP1)
 
     if (coords && map) {
         try {
@@ -854,13 +867,19 @@ function getActiveLayerContexts(targetLngLat = null) {
                             minDistanceSq = distSq;
                             closestFeature = f;
                         }
+                        const layerBest = closestByLayer.get(f.layer.id);
+                        if (!layerBest || distSq < layerBest.distSq) {
+                            closestByLayer.set(f.layer.id, { feature: f, distSq });
+                        }
                     }
                 }
             }
         } catch {
             closestFeature = null;
+            closestByLayer.clear();
         }
     }
+    const closestStationIds = closestFeature ? getStationIds(closestFeature) : [];
 
     activeIds.forEach(id => {
         const cfg = getLayerConfigById(id);
@@ -869,24 +888,31 @@ function getActiveLayerContexts(targetLngLat = null) {
             return;
         }
 
+        candidates.push(cfg);
+
         if (coords) {
-            // 1. Point vector layers: closest station must contain a valid value for this metric
+            // 1. Point vector layers: this layer's feature at the closest station must contain a valid value
             if (cfg.isPoint) {
-                if (!closestFeature) return;
-                const val = closestFeature.properties?.[cfg.fieldKey];
+                const layerFeature = closestByLayer.get(cfg.mapLayerId)?.feature;
+                cfg.noDataMsg = "No data at this location";
+                if (!layerFeature) return;
+                // Skip a neighboring station when this layer has no point at the closest station
+                if (!getStationIds(layerFeature).some(aqs => closestStationIds.includes(aqs))) return;
+                const val = layerFeature.properties?.[cfg.fieldKey];
+                cfg.noDataMsg = cfg.type === "airnow_hourly" ? "No data at this time" : "No data on this date";
                 if (val == null || val === "NA" || val === "" || isNaN(val)) return;
+                cfg.noDataMsg = "";
             }
             // 2. Raster layers: require active raster pixel data (non-NA / visible tooltip) at coordinate
             else {
                 const rasterInfo = getRasterTooltipInfo?.(cfg.sourceId, coords.lng, coords.lat);
-                if (!rasterInfo) return;
+                if (!rasterInfo) cfg.noDataMsg = "No data at this location";
             }
         }
-
-        supported.push(cfg);
     });
 
-    return { supported, unsupported };
+    const supported = candidates.filter(cfg => !cfg.noDataMsg);
+    return { supported, candidates, unsupported, totalActive: activeIds.length };
 }
 
 function getYAxisTitleAndDecimals(sourceId) {
@@ -959,13 +985,16 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
     loadingEl.style.display = "block";
     loadingTextEl.textContent = "Checking active layer...";
 
-    const { supported, unsupported, totalActive } = getActiveLayerContexts({ lng, lat });
+    const { supported, candidates, unsupported, totalActive } = getActiveLayerContexts({ lng, lat });
 
     // Case 1: No supported layers are active
     if (!supported || supported.length === 0) {
         if (controlsEl) controlsEl.style.display = "none";
 
-        if (unsupported.length > 0) {
+        if (totalActive > unsupported.length) {
+            // Supported layers are on, but none has a value at the clicked location
+            showError("No data at this location for the active layer(s). Please click on or near a visible data point or a colored raster area.");
+        } else if (unsupported.length > 0) {
             showError(`
                 <div style="margin-bottom: 1.6rem; font-size: 1.6rem; font-weight: bold; color: var(--text-main);">
                     This layer does not support the Time-Series Plot feature.
@@ -1012,10 +1041,10 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
 
     const switchLayerBtn = document.getElementById("TSplotSwitchLayerBtn");
     if (switchLayerBtn) {
-        if (supported.length >= 2) {
+        if (candidates.length >= 2) {
             switchLayerBtn.style.display = "inline-flex";
             switchLayerBtn.onclick = () => {
-                openTSLayerPicker(lng, lat, supported);
+                openTSLayerPicker(lng, lat, candidates);
             };
         } else {
             switchLayerBtn.style.display = "none";

@@ -77,7 +77,7 @@ export async function airnowLoadData(isoDate, localHour) {
             } catch (err) {
                 console.error("AirNow bundle load failed:", err);
                 dailyGeoJSON = EMPTY_FC;
-                showLoaderError("airnow_hourly", isoDate, true);
+                showLoaderError("airnow_hourly", isoDate, true, err.message === "HTTP 404" ? 404 : 0);
             }
         }
 

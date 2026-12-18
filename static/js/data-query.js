@@ -5,7 +5,7 @@
  */
 import { fetchGeoJSON } from "./loader-fetch.js";
 import { auth, onAuthStateChanged } from "./fb-init.js";
-import { showAuthOverlay, fetchJson, ESML } from "./utils.js";
+import { showAuthOverlay, fetchJson, ESML, failedStatus } from "./utils.js";
 import { updateAuthButton } from "./signin.js";
 import { renderAQSPlots as drawAQSPlots } from "./data-query-plots.js";
 import { logUserAction } from "./fb-logging.js";
@@ -541,7 +541,10 @@ async function handleQuery() {
             if (initTabBtn) initTabBtn.click();
 
         } else {
-            alert("No detailed data found for this AQS site in the selected dataset.");
+            const isLoadFailure = !data && failedStatus.get(url) !== 404;
+            alert(isLoadFailure
+                ? "Failed to fetch data. Please try again later."
+                : "No detailed data found for this AQS site in the selected dataset.");
             document.getElementById("DatadbDataTableWrapper").style.display = "none";
         }
     } catch (err) {

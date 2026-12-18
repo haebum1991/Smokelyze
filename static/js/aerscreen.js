@@ -176,14 +176,19 @@ export const AerscreenTool = {
             });
 
             if (!response.ok) {
-                task.update(`Failed: ${response.statusText}`, "error");
-                throw new Error(`API Error: ${response.statusText}`);
+                const reason = response.statusText || `HTTP ${response.status}`;
+                task.update(`Failed: ${reason}`, "error");
+                throw new Error(`API Error: ${reason}`);
             }
 
             const result = await response.json();
             console.log("AERSCREEN Result:", result);
 
-            task.update("Simulation complete!", "success");
+            if (result.status === "ERROR") {
+                task.update("Failed: AERSCREEN engine error", "error");
+            } else {
+                task.update("Simulation complete!", "success");
+            }
             this.handleSuccess(result, params);
             
             logUserAction("view", {

@@ -13,7 +13,7 @@ import { ensureLayers, applyLayerToggles } from "./layers-handler.js";
 import { EMPTY_FC } from "./layers-constants.js";
 import { regionStats } from "./layers-state.js";
 import { updateSearchVisibility } from "./stats-data-search.js";
-import { toggleSpinner, updateWildfireNewsList, showLoaderError } from "./loader-ui.js";
+import { toggleSpinner, updateWildfireNewsList, showLoaderError, syncLoaderErrorContext, clearLoaderError } from "./loader-ui.js";
 import { fetchGeoJSON } from "./loader-fetch.js";
 import {
     loadedSources, loadedGeoJSON, modelStatsCache, activeSources,
@@ -114,7 +114,7 @@ export async function loadSourceData(sourceKey, isoDate) {
     if (!url) return;
 
     if (loadedSources[sourceKey] === isoDate && utils.isRecentlyFailed && utils.isRecentlyFailed(url)) {
-        handleLoadingError(sourceKey, isoDate);
+        handleLoadingError(sourceKey, isoDate, null, utils.failedStatus.get(url));
         return;
     }
 
@@ -439,14 +439,14 @@ export async function loadSourceData(sourceKey, isoDate) {
 
     } catch (e) {
         console.warn(`loadSourceData failed [${sourceKey}]: `, e);
-        handleLoadingError(sourceKey, isoDate, ds);
+        handleLoadingError(sourceKey, isoDate, ds, utils.failedStatus.get(url) ?? 0);
     }
 }
 
 /**
  * Consolidates error feedback (Uncheck checkbox + Error Toast)
  */
-function handleLoadingError(sourceKey, isoDate, ds = null) {
+function handleLoadingError(sourceKey, isoDate, ds = null, status = 404) {
     // 1. Uncheck the corresponding checkbox
     document.querySelectorAll("input[type=checkbox][id^='layer-']").forEach(cb => {
         const shortId = cb.id.replace("layer-", "");
@@ -472,7 +472,10 @@ function handleLoadingError(sourceKey, isoDate, ds = null) {
     }
 
     // 4. Delegate to central showLoaderError helper
-    showLoaderError(sourceKey, isoDate);
+    // (AirNow hourly is reported by airnow-loader.js, which requests the correct UTC-date file)
+    if (sourceKey !== "airnow_hourly") {
+        showLoaderError(sourceKey, isoDate, null, status);
+    }
 
     if (sourceKey === "wildfire_news") {
         updateWildfireNewsList([]);
@@ -557,6 +560,8 @@ export async function updateAllActiveSources() {
                 sourcesToLoad.add(targetConfig.source);
             }
         });
+
+        syncLoaderErrorContext(isoDate);
 
         // Update activeSources in state so drill-down stats (AQS) can find data
         activeSources.length = 0;
@@ -746,6 +751,12 @@ function bindEventsLoaderHandler() {
             const shortId = cb.id.replace("layer-", "");
             if (saveLayerFlag) saveLayerFlag(shortId, cb.checked);
 
+            // Turning a layer on: allow its load error to be shown again
+            if (cb.checked) {
+                const cfg = DATA_IMPORT_METHOD[`${shortId}-${utils.getEffectiveDataset(utils.currentDate())}`] || DATA_IMPORT_METHOD[shortId];
+                clearLoaderError(shortId, cfg?.source);
+            }
+
             // Published data 체크 시 로그인 확인
             if (cb.checked && !auth.currentUser) {
                 const restrictedSources = ExcludeLayerGroups.restrictedSources;
@@ -787,6 +798,7 @@ function bindEventsLoaderHandler() {
             const hasViirs = !!document.querySelector("input[id='layer-viirs-truecolor']:checked");
             const hasGeoscf = !!document.querySelector("input[id^='layer-geoscf-']:checked");
             const isoDate = utils.currentDate();
+            syncLoaderErrorContext(isoDate);
 
             // Load all hourly data in parallel, properly awaited.
             // Each loader manages its own spinner internally.
