@@ -1347,23 +1347,17 @@ body.page-about .sidebar {
 }
 
 .main-footer-container {
-  max-width: 60%;
+  max-width: min(100%, 120rem);
   margin: 0 auto;
   padding: 0 2rem;
   position: relative;
 }
 
-@media (max-width: 1024px) {
-  .main-footer-container {
-    max-width: 100%;
-  }
-}
-
 .main-footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 6rem;
-  margin-bottom: 6rem;
+  grid-template-columns: minmax(20rem, 1fr) repeat(4, auto); /* brand + four link groups in one row */
+  gap: 5rem;
+  margin-bottom: 4rem;
 }
 
 .main-footer-brand h3 {
@@ -1418,7 +1412,7 @@ body.page-about .sidebar {
   text-align: right;
   padding-top: 2rem;
   padding-bottom: 2rem;
-  border-top: 0.1rem solid var(--text-soft);
+  border-top: 0.1rem solid var(--border-soft);
   font-size: 1.4rem;
   opacity: 1;
 }

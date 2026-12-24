@@ -172,9 +172,12 @@ function renderAnnouncementList() {
     announcements.forEach(a => {
         const createdVal = a.createdAt;
         const dateStr = createdVal ? utils.formatDate(createdVal.toDate ? createdVal.toDate() : new Date(createdVal)) : "Just now";
+        // "[Update] Some title" -> colored label + title
+        const [, tag, title] = String(a.title ?? "").match(/^\[([^\]]+)\]\s*(.+)$/s) || [null, "", a.title];
+        const tagHtml = tag ? `<span class="board-post-tag" data-tag="${utils.ESML(tag.toLowerCase())}">${utils.ESML(tag)}</span>` : "";
         html += `
             <div class="board-post-card" data-id="${utils.ESML(a.id)}" style="cursor: pointer;">
-                <div class="board-post-title">${utils.ESML(a.title)}</div>
+                <div class="board-post-title">${tagHtml}${utils.ESML(title)}</div>
                 <div class="board-post-meta">Posted: ${utils.ESML(dateStr)}</div>
             </div>
         `;

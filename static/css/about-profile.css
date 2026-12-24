@@ -1,4 +1,4 @@
-/* About pages: /about/about_hblee/, /about/about_djaffe/, /about/smokelyze/
+/* About pages: /about/about_hblee/, /about/about_djaffe/, /about/about_main/, /about/smokelyze/
    Colors come from color-dark.css / color-purple.css. The planet and the map dots use the teal of the Smokelyze logo. */
 .page-profile {
   --disc-light: #5fd6bd;
@@ -52,6 +52,21 @@
 
 .profile-hero > * {
   max-width: min(64rem, 52vw);
+}
+
+/* Our Team: a lower first screen, so the cards show without scrolling */
+.profile-hero.is-short {
+  min-height: 38rem;
+}
+
+.profile-hero.is-short::before {
+  width: min(40rem, 38vw);
+}
+
+.profile-hero.is-short p {
+  margin: 2.4rem 0 0;
+  font-size: 1.8rem;
+  line-height: 1.6;
 }
 
 .profile-hero h1 {
@@ -293,6 +308,16 @@
     top: 1.5rem;
     right: 14vw;
     width: 72vw;
+  }
+
+  .profile-hero.is-short {
+    min-height: 0;
+    padding-top: calc(46vw + 2rem);
+  }
+
+  .profile-hero.is-short::before {
+    right: 27vw;
+    width: 46vw;
   }
 
   .profile-hero > * {

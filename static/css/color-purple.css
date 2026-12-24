@@ -4,8 +4,8 @@
   --text-heading: #222222;   /* h1~h6, 제목 계열 */
   --text-main: #333333;      /* 본문 */
   --text-strong: #111111;    /* archive 본문 등 진한 텍스트 */
-  --text-muted: #888888;     /* post-meta 등 회색 텍스트 */
-  --text-soft: #cccccc;      /* 날짜 등 옅은 텍스트 */
+  --text-muted: #666666;     /* post-meta 등 회색 텍스트 */
+  --text-soft: #707070;      /* 날짜 등 옅은 텍스트 (흰 배경 대비 4.5:1 이상) */
 
   /* Base colors */
   --color-bg: #ffffff;
@@ -68,5 +68,13 @@
   
   /* Component specific */
   --calendar-icon-filter: none;
+  --uw-logo-filter: brightness(0);   /* 흰색 UW 로고를 검은색으로 */
+
+  /* Home background map (layouts/index.html): 흰 배경에서 보이도록 진한 색 */
+  --splash-land:  #006f68;           /* 관측소: 깨끗함 */
+  --splash-alert: #d97700;           /* 관측소: 연기 */
+  --splash-fire:  #cf2200;           /* 관측소: 짙은 연기, 산불 */
+  --splash-smoke: #4b3a6b;           /* 연기 */
+  --splash-dim:   0.4;               /* 글자 뒤 밝기 */
 }
 

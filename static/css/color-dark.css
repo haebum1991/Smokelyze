@@ -67,5 +67,13 @@
   
   /* Component specific */
   --calendar-icon-filter: invert(1);
+  --uw-logo-filter: none;            /* 흰색 UW 로고 그대로 */
+
+  /* Home background map (layouts/index.html) */
+  --splash-land:  #17a398;           /* 관측소: 깨끗함 */
+  --splash-alert: #f2c14e;           /* 관측소: 연기 */
+  --splash-fire:  #ff7a2f;           /* 관측소: 짙은 연기, 산불 */
+  --splash-smoke: #a8a8ba;           /* 연기 */
+  --splash-dim:   0.3;               /* 글자 뒤 밝기 */
 }
 

@@ -131,6 +131,19 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+    /* Monitor map (js/about-smoke-map.js). Colors per theme: color-dark.css, color-purple.css */
+    --map-land: var(--splash-land);
+    --map-alert: var(--splash-alert);
+    --map-fire: var(--splash-fire);
+    --map-smoke: var(--splash-smoke);
+    /* Fainter in the middle, where the text is, and in the sections below the first screen */
+    mask-image: radial-gradient(ellipse 50% 45% at center, rgb(0 0 0 / var(--splash-dim)) 45%, #000);
+    opacity: var(--splash-dim);
+    transition: opacity 0.8s ease;
+  }
+
+  .standalone-wrapper:has(#SectionHero.active) #SplashBackgroundCanvas {
+    opacity: 1;
   }
 
   .content-layer {
@@ -483,7 +496,7 @@
 </style>
 
 <div class="standalone-wrapper">
-  <canvas id="SplashBackgroundCanvas"></canvas>
+  <canvas id="SplashBackgroundCanvas" class="smoke-map" data-cover aria-hidden="true"></canvas>
 
   <div class="content-layer">
     <div class="splash-dots">
@@ -929,72 +942,9 @@
   </div>
 </div>
 
+<script type="module" src="/js/about-smoke-map.js"></script>
 <script>
   (function () {
-    // --- Particle Background ---
-    const canvas = document.getElementById("SplashBackgroundCanvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    let lineThreshold = 180;
-
-    function init() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      particles = [];
-
-      // Reduce density on mobile
-      const isMobile = window.innerWidth < 1024;
-      const particleCount = isMobile ? 30 : 70;
-      lineThreshold = isMobile ? 120 : 180;
-
-      for (let i = 0; i < particleCount; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4,
-          size: Math.random() * 2.5
-        });
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const style = getComputedStyle(document.documentElement);
-      ctx.fillStyle = style.getPropertyValue("--text-main").trim();
-      ctx.strokeStyle = style.getPropertyValue("--text-soft").trim();
-
-      for (let i = 0; i < particles.length; i++) {
-        let p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-
-        for (let j = i + 1; j < particles.length; j++) {
-          let p2 = particles[j];
-          let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-          if (dist < lineThreshold) {
-            ctx.lineWidth = (1 - dist / lineThreshold) * 0.8;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(draw);
-    }
-
-    window.addEventListener("resize", init);
-    init();
-    draw();
-
     // --- Focus Scroll Reveal & Dot Update ---
     const observerOptions = {
       threshold: 0.3,
