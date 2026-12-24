@@ -3,46 +3,48 @@
 title: ""
 ---
 
-<h1 style="text-align: center;">
+<script>document.body.classList.add("page-profile");</script>
+<link rel="stylesheet" href="/css/about-profile.css">
+
+<section class="profile-hero has-smoke-map">
+<canvas class="smoke-map" aria-hidden="true"></canvas>
+<h1>
   Smokelyze
 </h1>
 
-<h3 style="text-align: center;">
+<h3 class="profile-lede">
   <b style="color: var(--card-shadow);">[Smokelyze]</b>, formerly known as [PMO3smokeTool], 
   <br>
   is a comprehensive analytical platform for wildfire smoke impact assessment.
 </h3>
 
-<div style="text-align: left;">
-  <p style="text-align: center;">
-    <a href="/map/" rel="noopener noreferrer" style="font-size: 1.6rem;">
-      Smokelyze Map
-    </a> (JavaScript version) 
-    <br>
-    <a href="https://westar.shinyapps.io/PMO3smokeTool/" target="_blank" rel="noopener noreferrer" style="font-size: 1.6rem;">
-      PMO3smokeTool
-    </a> (Legacy: R shiny version)
+<div class="profile-actions">
+  <p>
+    <a class="profile-cta" href="/map/" rel="noopener noreferrer">Smokelyze Map</a>
+    (JavaScript version)
+  </p>
+  <p>
+    <a class="profile-cta is-outline" href="https://westar.shinyapps.io/PMO3smokeTool/" target="_blank" rel="noopener noreferrer">PMO3smokeTool</a>
+    (Legacy: R shiny version)
   </p>
 </div>
+</section>
 
-<div class="reveal-on-scroll">
-  <h2>Purpose of tool</h2>
+<section class="profile-section reveal-on-scroll">
+  <h2 style="color: var(--card-shadow);">Purpose of tool</h2>
   
   <p>The purpose of this app is to demonstrate the application of a
   <b style="color: var(--card-shadow);">Generalized Additive Model (GAM)</b> for predicting MDA8 O3 using meteorological data under both smoke and non-smoke conditions.
   In this app, a GAM is derived using the "<b style="color: var(--card-shadow);">mgcv</b>" package in R. We hope this tool will be useful for state agencies and others 
   in understanding the factors that control O3 production.</p>
   
-  <div style="text-align: center;">
+  <figure class="profile-shot">
     <img src="/images/smokelyze_page_sample.webp" alt="R shiny" class="centered-img" onclick="openModal(this.src)">
-  </div>
-  
-  <div style="text-align: center;">
-    Example page in the Smokelyze map
-  </div>
-</div>
+    <figcaption>Example page in the Smokelyze map</figcaption>
+  </figure>
+</section>
 
-<div class="reveal-on-scroll">
+<section class="profile-section is-continued reveal-on-scroll">
   <p>
   <b style="color: var(--card-shadow);">The GAM</b> is a statistical or machine learning framework that provides interpretability 
   by applying smoothing functions to individual variables. Notably, GAMs can incorporate linear,
@@ -74,11 +76,11 @@ title: ""
   <b>Dan Jaffe (djaffe@uw.edu)</b>
   and
   <b>Haebum Lee (haebum1991@gmail.com)</b>
-</div>
+</section>
 
-<div class="reveal-on-scroll">
-  <p style="font-size: 1.6rem;">Related references:</p>
-  <ul style="font-size: 1.6rem;">
+<section class="profile-section reveal-on-scroll">
+  <h2 style="color: var(--card-shadow);">Related references:</h2>
+  <ul class="profile-refs">
     <li>Lee, H., and Jaffe, D. A. (2026). Smokelyze.org: Advanced Spatiotemporal Analytics for Wildfire Smoke and Air Quality. <em>Bull. Amer. Meteor. Soc.</em>
     <a href="https://doi.org/10.1175/BAMS-D-26-0133.1" target="_blank" rel="noopener noreferrer">https://doi.org/10.1175/BAMS-D-26-0133.1</a></li>
     <li>Lee, H., and Jaffe, D. A. (2025). Impact of Wildfires on O3 and Air Quality Across the United States for 2019–2024 Using Generalized Additive Models. <em>J. Geophys. Res.: Atmos.</em>, 130, e2025JD044088.
@@ -106,8 +108,6 @@ title: ""
     </button>
     <img class="modal-content" id="modalImg" onclick="toggleZoom(event)">
   </div>
-</div>
-<br>
-<br>
-<br>
+</section>
 
+<script type="module" src="/js/about-smoke-map.js"></script>
