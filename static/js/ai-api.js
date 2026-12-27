@@ -17,6 +17,22 @@ export function clearAiChatHistory() {
     sessionHistory = [];
 }
 
+// Show the date and layer of the AI's query on the map. Skips what the AI changes itself (calledNames)
+async function applyAutoDateAndLayer(data, calledNames = []) {
+    const mapDate = document.getElementById("datePicker")?.value;
+    if (data.autoChangeDate && mapDate && data.autoChangeDate !== mapDate && !calledNames.includes("change_date")) {
+        console.log(`[AI Auto-Date] Changing map date to ${data.autoChangeDate}`);
+        await handleAiToolCall("change_date", { date: data.autoChangeDate });
+    }
+    if (data.autoLayer && !calledNames.includes("change_layer")) {
+        const layerCb = document.getElementById(data.autoLayer);
+        if (layerCb && !layerCb.checked) {
+            console.log(`[AI Auto-Layer] Activating layer ${data.autoLayer}`);
+            await handleAiToolCall("change_layer", { layer_id: data.autoLayer, turn_on: true });
+        }
+    }
+}
+
 export async function fetchGeminiChat(dashboardContext, userMessage, signal = null) {
     // 사용자가 입력해둔 자신의 API Key 가져오기
     const apiKey = localStorage.getItem("smokelyze_gemini_key");
@@ -156,6 +172,10 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                     });
                 }
 
+                // The AI moves to a site without changing the date: use the date of its query, or the pin shows another day's values
+                const calledNames = functionCallParts.map(p => p.functionCall.name);
+                if (calledNames.includes("move_to_location")) await applyAutoDateAndLayer(data, calledNames);
+
                 const extraUserParts = [];
                 // 지도를 바꾸는 도구를 먼저, 지도 값을 읽는 도구를 나중에 실행 (응답 순서는 호출 순서 그대로 유지)
                 const isRead = (part) => MAP_READ_TOOLS.includes(part.functionCall.name);
@@ -203,18 +223,7 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
             }
 
             // 4-1b. Fallback: if backend detected a date, active layer or coordinates that AI skipped, execute it
-            const mapDate = document.getElementById("datePicker")?.value;
-            if (data.autoChangeDate && mapDate && data.autoChangeDate !== mapDate) {
-                console.log(`[AI Auto-Date] Changing map date to ${data.autoChangeDate}`);
-                await handleAiToolCall("change_date", { date: data.autoChangeDate });
-            }
-            if (data.autoLayer) {
-                const layerCb = document.getElementById(data.autoLayer);
-                if (layerCb && !layerCb.checked) {
-                    console.log(`[AI Auto-Layer] Activating layer ${data.autoLayer}`);
-                    await handleAiToolCall("change_layer", { layer_id: data.autoLayer, turn_on: true });
-                }
-            }
+            await applyAutoDateAndLayer(data);
             if (data.autoMoveCoords) {
                 console.log(`[AI Auto-Move] Highlighting [${data.autoMoveCoords.lat}, ${data.autoMoveCoords.lon}] with source ${data.autoSourceId || "auto"}`);
                 await handleAiToolCall("move_to_location", {

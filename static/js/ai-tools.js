@@ -48,6 +48,8 @@ export async function handleAiToolCall(functionName, args) {
     let resultMessage = "";
 
     try {
+        // A pin shows the values of the loaded date: let a pending date/layer change finish first
+        if (functionName === "move_to_location") await waitForMapData();
         if (MAP_CHANGE_TOOLS.includes(functionName)) lastMapChange = Date.now();
         if (MAP_READ_TOOLS.includes(functionName) && !(await waitForMapData())) {
             return "[System Error] The map data is still loading. Do NOT report any values. Tell the user to try again in a moment.";

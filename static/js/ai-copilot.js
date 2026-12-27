@@ -1303,8 +1303,8 @@ async function handleCopilotCustomQuery(userQuery) {
       html = html.replace(/\*\*(.*?)\*\*/g, "<strong style='color: var(--card-shadow);'>$1</strong>");
       // Headings: # to ###### -> bold line
       html = html.replace(/^#{1,6}\s+(.*)$/gm, "<div style='margin: 0.6rem 0 0.4rem; font-weight: bold; color: var(--card-shadow);'>$1</div>");
-      // Bullet points: • or - -> indented bullet item
-      html = html.replace(/^[•\-]\s+(.*)$/gm, "<div style='margin-left: 0.8rem; margin-bottom: 0.4rem;'>• $1</div>");
+      // Bullet points: •, -, or * -> indented bullet item
+      html = html.replace(/^[•\-*]\s+(.*)$/gm, "<div style='margin-left: 0.8rem; margin-bottom: 0.4rem;'>• $1</div>");
       // Citations / Italics
       html = html.replace(/\*(.*?)\*/g, "<em style='opacity: 0.9;'>$1</em>");
       // Strip redundant newlines directly after div tags
