@@ -277,6 +277,8 @@ export async function handleAiToolCall(functionName, args) {
                 };
 
                 let actualSrcId = normalizeSrcId(rawSrcId);
+                // "smoke" is the HMS plume layer. A site (AQS) belongs to a monitor dataset, e.g. "smoke_pm25": find it on the map
+                if (actualSrcId === "smoke" && (props.AQS || props.AQS_O3 || props.AQS_PM)) actualSrcId = "";
 
                 // [Heuristic] If properties look like HYSPLIT, News, Incident, or Fire, prioritize them
                 if (props.height !== undefined || props.pressure !== undefined || props.date2 !== undefined) {
