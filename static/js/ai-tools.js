@@ -7,11 +7,52 @@ import {
     setLegendDrawer, setHysplitDrawer, setAccordionCollapsed
 } from "./ui-toggles.js";
 import { getMapCaptureDataUrl } from "./map-capture.js";
+import { metricsMap, modelStatsCache } from "./loader-state.js";
+import { LAYER_TEMPLATES, DATASET_SOURCE_MAP, ExcludeLayerGroups } from "./layers-def.js";
+
+// Tools that read map data, and tools that make the map load new data
+export const MAP_READ_TOOLS = ["extract_summary_aqs", "extract_summary_state", "get_enhanced_region_context", "capture_map_screen"];
+const MAP_CHANGE_TOOLS = ["change_date", "change_hour", "change_dataset", "change_layer", "clear_all_layers", "reset_map", "move_to_location"];
+
+const MAP_SETTLE_MS = 800;      // Longer than the date picker (500 ms) and layer (300 ms) debounce
+const MAP_WAIT_MAX_MS = 20000;
+let lastMapChange = 0;
+
+// Date/layer changes load data in the background: wait, or the AI reads the previous date's values
+async function waitForMapData() {
+    const deadline = Date.now() + MAP_WAIT_MAX_MS;
+    while (lastMapChange && Date.now() < deadline) {
+        const loading = document.getElementById("MapLoadingOverlay")?.style.display === "flex";
+        if (!loading && Date.now() - lastMapChange >= MAP_SETTLE_MS) lastMapChange = 0;
+        else await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return !lastMapChange;
+}
+
+// Same field, different spelling: "PM25" / "PM2.5" / "pm25(ug/m3)", "layer-smo" / "SMO"
+const normalizeField = (name) => String(name).toLowerCase()
+    .replace(/^layer-/, "").replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
+
+// State table values are averages (12.3) or counts as text ("3 / 25" = 3 of 25 sites)
+const isStatValue = (v) => (typeof v === "number" && !isNaN(v)) || (typeof v === "string" && /^[\d.]+ \/ \d+$/.test(v));
+
+// The state table can keep values of a previous date: use model fields only if their source is loaded now
+function isCurrentStat(key) {
+    const statsSources = [...ExcludeLayerGroups.restrictedSources, ...ExcludeLayerGroups.publicStatsSources];
+    const sources = LAYER_TEMPLATES.filter(t => t.id === key).flatMap(t => t.datasets || [])
+        .map(ds => DATASET_SOURCE_MAP[ds]).filter(s => statsSources.includes(s));
+    return sources.length === 0 || sources.some(s => modelStatsCache[s]);
+}
 
 export async function handleAiToolCall(functionName, args) {
     let resultMessage = "";
 
     try {
+        if (MAP_CHANGE_TOOLS.includes(functionName)) lastMapChange = Date.now();
+        if (MAP_READ_TOOLS.includes(functionName) && !(await waitForMapData())) {
+            return "[System Error] The map data is still loading. Do NOT report any values. Tell the user to try again in a moment.";
+        }
+
         switch (functionName) {
             case "query_bigquery":
                 // This tool is executed on the Cloud Run backend. 
@@ -121,7 +162,7 @@ export async function handleAiToolCall(functionName, args) {
                     let actualField = field;
                     if (!(field in f.properties)) {
                         const keys = Object.keys(f.properties);
-                        const match = keys.find(k => k.toLowerCase() === field.toLowerCase());
+                        const match = keys.find(k => normalizeField(k) === normalizeField(field));
                         if (match) actualField = match;
                         else if (field.toLowerCase() === "altitude") actualField = "height"; // Map altitude to height for HYSPLIT
                     }
@@ -134,7 +175,7 @@ export async function handleAiToolCall(functionName, args) {
                 if (validFeatures.length > 0) {
                     const firstFeat = validFeatures[0].properties;
                     if (!(field in firstFeat)) {
-                        const match = Object.keys(firstFeat).find(k => k.toLowerCase() === field.toLowerCase());
+                        const match = Object.keys(firstFeat).find(k => normalizeField(k) === normalizeField(field));
                         if (match) {
                             finalField = match;
                         } else if (field.toLowerCase() === "altitude" && "height" in firstFeat) {
@@ -144,7 +185,7 @@ export async function handleAiToolCall(functionName, args) {
                 }
 
                 if (validFeatures.length === 0) {
-                    resultMessage = `[System Event] No valid data found for field "${field}" in source "${sourceId}". (Available fields: ${features.length > 0 ? Object.keys(features[0].properties).slice(0, 10).join(", ") : "None"})`;
+                    resultMessage = `[System Event] No valid data found for field "${field}" in source "${sourceId}". (Available fields: ${features.length > 0 ? Object.keys(features[0].properties).slice(0, 40).join(", ") : "None"})`;
                     break;
                 }
 
@@ -157,13 +198,23 @@ export async function handleAiToolCall(functionName, args) {
                 const positiveCount = validFeatures.filter(f => f.properties[finalField] > 0 || f.properties[finalField] === true).length;
                 const topFeatures = validFeatures.slice(0, Math.min(limit, 20)); // Max 20 to protect tokens
 
-                let resultText = `[Data Extraction Success: ${sourceId} / Field: "${finalField}"] Total: ${validFeatures.length} sites, Positive Count (>0): ${positiveCount}, Max: ${validFeatures[0]?.properties[finalField]}, Min: ${validFeatures[validFeatures.length - 1]?.properties[finalField]} | Showing Top ${topFeatures.length}:
+                const firstVal = validFeatures[0].properties[finalField];
+                const lastVal = validFeatures[validFeatures.length - 1].properties[finalField];
+                const mean = validFeatures.reduce((sum, f) => sum + f.properties[finalField], 0) / validFeatures.length;
+
+                // Tell the AI when another source answered instead of the requested one
+                const sameSource = normalizeField(sourceId).replace(/pred$/, "") === normalizeField(rawSourceId).replace(/pred$/, "");
+                const sourceNote = sameSource ? "" : `[Warning: "${rawSourceId}" is not loaded. These values are from "${sourceId}" instead. Tell the user.] `;
+
+                let resultText = `${sourceNote}[Data Extraction Success: ${sourceId} / Data date: ${loadedSources?.[sourceId] || "unknown"} / Field: "${finalField}"] Total: ${validFeatures.length} sites, Positive Count (>0): ${positiveCount}, Mean: ${mean.toFixed(2)}, Max: ${isDesc ? firstVal : lastVal}, Min: ${isDesc ? lastVal : firstVal} | Showing ${isDesc ? "highest" : "lowest"} ${topFeatures.length}:
 `;
 
                 topFeatures.forEach((f, idx) => {
-                    const lat = f.geometry?.coordinates?.[1] || "unknown";
-                    const lon = f.geometry?.coordinates?.[0] || "unknown";
-                    const locationLabel = f.properties["Site_ID"] || f.properties["name"] || `(${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+                    // Points only: polygons have nested coordinate lists here
+                    const coords = f.geometry?.type === "Point" ? f.geometry.coordinates : [];
+                    const lat = coords[1] ?? "unknown";
+                    const lon = coords[0] ?? "unknown";
+                    const locationLabel = f.properties["Site_ID"] || f.properties["name"] || `(${lat}, ${lon})`;
 
                     // [Smart & Robust Filtering] Keep identifiers (case-insensitive) and all scientific values
                     const cleanProps = {};
@@ -541,20 +592,31 @@ export async function handleAiToolCall(functionName, args) {
                     break;
                 }
 
-                const sortedRegions = Object.entries(stats)
-                    .map(([id, data]) => ({ id, ...data }))
-                    .filter(r => typeof r[targetField] === "number")
-                    .sort((a, b) => b[targetField] - a[targetField]);
+                // The table is keyed by layer id ("smo"), the AI asks by field name ("SMO")
+                const statKeys = [...new Set(Object.values(stats).flatMap(data => Object.keys(data || {})
+                    .filter(k => isStatValue(data[k]))))].filter(isCurrentStat);
+                const matchedKeys = statKeys.filter(k => [k, metricsMap[k]].some(name =>
+                    typeof name === "string" && normalizeField(name) === normalizeField(targetField)));
 
-                if (sortedRegions.length === 0) {
-                    resultMessage = `[System Error] No valid data found for field "${targetField}" in the summary table.`;
+                if (matchedKeys.length === 0) {
+                    resultMessage = `[System Error] No valid data found for field "${targetField}" in the summary table. Available fields: ${statKeys.join(", ") || "None"}`;
                     break;
                 }
 
-                let summaryText = `[Summary Table Data: Top 10 States for ${targetField}]
+                const totalIds = ["US", "US_conus", "Canada"];
+                let summaryText = `[Summary Table Data / View Date: ${document.getElementById("datePicker")?.value || "unknown"}]
 `;
-                sortedRegions.slice(0, 15).forEach((r, i) => {
-                    summaryText += `${i + 1}. ${r.id}: ${r[targetField].toFixed(2)}
+                matchedKeys.forEach(key => {
+                    const rows = Object.entries(stats)
+                        .filter(([, data]) => isStatValue(data?.[key]))
+                        .sort((a, b) => parseFloat(b[1][key]) - parseFloat(a[1][key]));
+                    const format = ([id, data]) => `${id}: ${typeof data[key] === "number" ? data[key].toFixed(2) : data[key]}`;
+                    const isCount = rows.some(([, data]) => typeof data[key] === "string");
+                    const totals = rows.filter(([id]) => totalIds.includes(id)).map(format);
+                    const states = rows.filter(([id]) => !totalIds.includes(id)).map(format);
+                    summaryText += `Field "${key}"${isCount ? " (sum / number of sites)" : ""}
+Totals: ${totals.join(", ") || "None"}
+States and provinces, high to low (${states.length}): ${states.join(", ")}
 `;
                 });
 
@@ -564,37 +626,30 @@ export async function handleAiToolCall(functionName, args) {
             case "get_enhanced_region_context": {
                 // [Global Multi-Source Data Extraction - MiroFish Framework]
                 // 지도에 로드된 모든 과학적 데이터 소스(GAM, HYSPLIT, AirNow, Smoke 등)를 종합 수집하여 AI 전문가 그룹에 넘깁니다.
-                const sourceIds = ["gam_v2", "gam_v1", "pm_cbsa", "airnow_daily", "airnow_hourly_ozone", "airnow_hourly_pm25", "hysplit", "smoke", "fire"];
+                const contextFields = ["mda8o3", "ozone", "pm25", "smo", "no2"]; // normalizeField() names
                 let summaryParts = [];
 
-                sourceIds.forEach(id => {
-                    const s = map.getSource(id);
-                    if (s && s._data && s._data.features && s._data.features.length > 0) {
-                        const features = s._data.features;
+                Object.entries(loadedGeoJSON).forEach(([id, data]) => {
+                    const features = data?.features;
+                    if (!features || features.length === 0) return;
+                    if (id.startsWith("airnow_daily_")) return; // Raw hourly bundle, also stored as "airnow_hourly_..."
 
-                        // HYSPLIT Trajectory context: Provides height/time/receptor information
-                        if (id === "hysplit") {
-                            summaryParts.push(`HYSPLIT: ${features.length} trajectory points active.`);
-                        }
-                        // HMS Smoke/Fire context: Provides spatial plume visualization
-                        else if (id === "smoke" || id === "fire") {
-                            summaryParts.push(`${id.toUpperCase()}: Active spatial layers detected.`);
-                        }
-                        // Numeric point data (GAM, PM2.5, AirNow) for field analysis
-                        else {
-                            const vals = features.map(f => {
-                                const p = f.properties;
-                                // Multiple field mapping to handle different source schemas (GAM PM, AirNow, MDA8O3)
-                                return p.GAM_PM || p.PM2_5 || p.O3 || p.MDA8O3 || p.PM25 || p.SMO || 0;
-                            }).filter(v => typeof v === "number" && v > 0);
-
-                            if (vals.length > 0) {
-                                const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-                                const max = Math.max(...vals).toFixed(1);
-                                summaryParts.push(`${id}(avg:${avg}, max:${max}, n:${vals.length})`);
-                            }
-                        }
+                    // HMS Smoke/Fire context: Provides spatial plume visualization
+                    if (id === "smoke" || id === "fire") {
+                        summaryParts.push(`${id.toUpperCase()}: Active spatial layers detected.`);
+                        return;
                     }
+
+                    // Numeric point data (GAM, PM2.5, AirNow): report each field separately (ozone and PM2.5 are not mixed)
+                    const fields = Object.keys(features[0].properties || {}).filter(k => contextFields.includes(normalizeField(k)));
+                    fields.forEach(field => {
+                        const vals = features.map(f => f.properties?.[field]).filter(v => typeof v === "number" && !isNaN(v));
+                        if (vals.length > 0) {
+                            const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+                            const max = vals.reduce((a, b) => Math.max(a, b)).toFixed(1);
+                            summaryParts.push(`${id} ${field}(avg:${avg}, max:${max}, n:${vals.length})`);
+                        }
+                    });
                 });
 
                 let dataSummary = summaryParts.length > 0 ? summaryParts.join(" | ") : "No active scientific data sources in current viewport.";

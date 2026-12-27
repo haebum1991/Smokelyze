@@ -5,7 +5,7 @@
  * Google 서버와 직접 통신합니다. (보안 BYOK 방식)
  */
 
-import { handleAiToolCall } from "./ai-tools.js";
+import { handleAiToolCall, MAP_READ_TOOLS } from "./ai-tools.js";
 
 // 사용할 AI 백엔드 주소 (배포 후 Cloud Run URL로 교체 필요)
 const API_URL_AI = "/api/chat";
@@ -73,7 +73,17 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                 }
 
                 const errMsg = errorData?.error?.message || response.statusText || "Unknown Error";
-                throw new Error(`[Gemini API Error] ${errMsg}`);
+                console.error(`[Gemini API] HTTP ${response.status}:`, errMsg);
+                if (response.status === 429) {
+                    throw new Error("Your Gemini API key reached its usage limit. Wait a minute and try again, or choose another model. If it continues, the daily limit may be used up.");
+                }
+                if (response.status === 503) {
+                    throw new Error("The Gemini model is busy right now. Try again in a moment or choose another model.");
+                }
+                if (response.status === 502 || response.status === 504) {
+                    throw new Error("The analysis took too long. Try a shorter date range or a simpler question.");
+                }
+                throw new Error(errMsg.startsWith("[Gemini API Error]") ? errMsg : `[Gemini API Error] ${errMsg}`);
             }
 
             // Safe JSON parsing to avoid "Unexpected end of JSON input"
@@ -113,7 +123,7 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                     if (hasToolResponse) {
                         return {
                             type: "text",
-                            text: "[System] Analysis and map updates completed successfully.",
+                            text: "The map was updated, but the AI returned no written answer. **Please ask again if you need the values explained.**",
                             usage: data.usageMetadata
                         };
                     }
@@ -138,23 +148,28 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                 const functionResponseParts = [];
 
                 // [Fix] 백엔드에서 미리 실행해서 보내준 결과값이 있다면 매핑
+                // 같은 함수를 여러 번 호출할 수 있으므로 이름별로 호출 순서대로 꺼내 쓴다
                 const backendResultsMap = {};
                 if (data.backendResults) {
                     data.backendResults.forEach(br => {
-                        backendResultsMap[br.functionResponse.name] = br.functionResponse.response;
+                        (backendResultsMap[br.functionResponse.name] ||= []).push(br.functionResponse.response);
                     });
                 }
 
                 const extraUserParts = [];
-                for (const part of functionCallParts) {
+                // 지도를 바꾸는 도구를 먼저, 지도 값을 읽는 도구를 나중에 실행 (응답 순서는 호출 순서 그대로 유지)
+                const isRead = (part) => MAP_READ_TOOLS.includes(part.functionCall.name);
+                const runOrder = [...functionCallParts.filter(p => !isRead(p)), ...functionCallParts.filter(isRead)];
+                for (const part of runOrder) {
+                    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
                     const funcName = part.functionCall.name;
                     const funcArgs = part.functionCall.args;
 
                     let resultMsg;
                     // 백엔드 실행 결과가 있으면 그것을 사용, 없으면 프론트엔드 도구 실행
-                    if (backendResultsMap[funcName]) {
+                    if (backendResultsMap[funcName]?.length) {
                         console.log(`[AI Logic] Using cached backend result for: ${funcName}`);
-                        resultMsg = backendResultsMap[funcName];
+                        resultMsg = backendResultsMap[funcName].shift();
                     } else {
                         console.log(`[AI Logic] Executing frontend tool: ${funcName}`);
                         resultMsg = await handleAiToolCall(funcName, funcArgs);
@@ -166,12 +181,13 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                         resultMsg = cleanResult;
                     }
 
-                    functionResponseParts.push({
+                    functionResponseParts[functionCallParts.indexOf(part)] = {
                         functionResponse: {
+                            ...(part.functionCall.id ? { id: part.functionCall.id } : {}),
                             name: funcName,
                             response: typeof resultMsg === "object" ? resultMsg : { result: resultMsg }
                         }
-                    });
+                    };
                 }
 
                 // AI의 "함수 쓸게!"라는 메시지를 대화 기록에 추가
@@ -186,7 +202,12 @@ export async function fetchGeminiChat(dashboardContext, userMessage, signal = nu
                 continue;
             }
 
-            // 4-1b. Fallback: if backend detected active layer or coordinates that AI skipped, execute it
+            // 4-1b. Fallback: if backend detected a date, active layer or coordinates that AI skipped, execute it
+            const mapDate = document.getElementById("datePicker")?.value;
+            if (data.autoChangeDate && mapDate && data.autoChangeDate !== mapDate) {
+                console.log(`[AI Auto-Date] Changing map date to ${data.autoChangeDate}`);
+                await handleAiToolCall("change_date", { date: data.autoChangeDate });
+            }
             if (data.autoLayer) {
                 const layerCb = document.getElementById(data.autoLayer);
                 if (layerCb && !layerCb.checked) {

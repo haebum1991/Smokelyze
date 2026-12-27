@@ -161,7 +161,8 @@ export function generateDashboardContext(userInput = "") {
 
   // 5. Target Site AQS
   const activeAqs = copilotState.persistedAqs || "49-035-3006";
-  contextLines.push(`Target Selected Site (AQS): ${formatAQSDisplay(activeAqs)} (${normalizeAQS(activeAqs)})`);
+  const siteLabel = copilotState.persistedAqs ? "Target Selected Site (AQS)" : "Default Site for charts (the user has NOT selected a site; say so when you use it)";
+  contextLines.push(`${siteLabel}: ${formatAQSDisplay(activeAqs)} (${normalizeAQS(activeAqs)})`);
 
   return contextLines.join("\n");
 }
@@ -1156,7 +1157,8 @@ async function handleCopilotCustomQuery(userQuery) {
         } catch (e) { }
       }
       // 3. Fallback regex extraction of narrative if JSON has minor parse issues
-      const narrativeMatch = raw.match(/"narrative"\s*:\s*"([\s\S]*?)"\s*,\s*"/);
+      // (or the text up to the cut, when the answer was cut off inside the narrative)
+      const narrativeMatch = raw.match(/"narrative"\s*:\s*"([\s\S]*?)"\s*,\s*"/) || raw.match(/"narrative"\s*:\s*"([\s\S]+)$/);
       if (narrativeMatch && narrativeMatch[1]) {
         return {
           narrative: narrativeMatch[1].replace(/\\n/g, "\n").replace(/\\"/g, '"')
@@ -1203,7 +1205,7 @@ async function handleCopilotCustomQuery(userQuery) {
       const cleanOuter = (rawText || "").replace(/```(?:json)?\s*[\s\S]*?\s*```/g, "").replace(/\{[\s\S]*\}/g, "").trim();
       if (cleanOuter && cleanOuter.length > 10) return cleanOuter;
 
-      return "Analysis and dynamic chart synthesis completed.";
+      return opt ? "The chart is ready, but the AI returned no written summary." : "The AI answer could not be read. Please try again.";
     };
 
     let actionChipsHtml = "";
@@ -1340,7 +1342,7 @@ async function handleCopilotCustomQuery(userQuery) {
     } else {
       chatList.insertAdjacentHTML("beforeend", `
         <div style="background: rgba(255,0,0,0.1); border: 0.1rem solid var(--btn-minus); padding: 0.8rem; border-radius: 0.6rem; font-size: 1.2rem; color: var(--text-main);">
-          [Error] Analytics query failed: ${err.message}
+          [Error] Analytics query failed: ${utils.ESML(err.message)}
         </div>
       `);
     }
