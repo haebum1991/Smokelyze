@@ -289,6 +289,8 @@ export async function handleAiToolCall(functionName, args) {
 
                 if (targetLat && targetLon) {
                     let foundMetadata = null;
+                    let siteCoords = null;       // Position from the map data, if the site was found by ID
+                    let isMapDataFirst = false;  // Same site, dataset, and date: map values win over AI values
 
                     // Search loadedGeoJSON for full properties — prioritize ACTIVE sources
                     if (loadedGeoJSON) {
@@ -315,12 +317,17 @@ export async function handleAiToolCall(functionName, args) {
                                 ];
                                 for (const key of idKeys) {
                                     if (props[key]) {
-                                        const match = data.features.find(f => {
-                                            if (f.properties[key] !== props[key]) return false;
+                                        const matches = data.features.filter(f => {
+                                            if (String(f.properties[key]) !== String(props[key])) return false;
                                             if (targetUtcDate && f.properties.date && String(f.properties.date) !== String(targetUtcDate)) return false;
                                             return true;
                                         });
-                                        if (match) return { props: match.properties, srcId: srcId };
+                                        const match = matches[0];
+                                        if (match) {
+                                            // Exactly one point: trust its position over the AI's. (AQS_PM of an ozone site is a nearby monitor, not the site itself)
+                                            const isSameSite = matches.length === 1 && match.geometry?.type === "Point" && !(key === "AQS_PM" && match.properties.AQS_O3);
+                                            return { props: match.properties, srcId: srcId, siteCoords: isSameSite ? match.geometry.coordinates : null };
+                                        }
                                     }
                                 }
 
@@ -347,6 +354,9 @@ export async function handleAiToolCall(functionName, args) {
                             if (!actualSrcId || actualSrcId === "") {
                                 actualSrcId = normalizeSrcId(matchResult.srcId);
                             }
+
+                            siteCoords = matchResult.siteCoords || null;
+                            isMapDataFirst = Boolean(siteCoords && foundMetadata.date && normalizeSrcId(matchResult.srcId) === actualSrcId);
                         }
                     }
 
@@ -356,8 +366,9 @@ export async function handleAiToolCall(functionName, args) {
                         actualSrcId = normalizeSrcId(activeUiDataset) || "gam_v2";
                     }
 
-                    // Merge: Map-found data (base) + AI-provided data (overrides)
-                    const finalProps = { ...foundMetadata, ...props };
+                    // Merge: map data wins for the same site, dataset, and date. Otherwise AI-provided data overrides
+                    const finalProps = isMapDataFirst ? { ...props, ...foundMetadata } : { ...foundMetadata, ...props };
+                    const [pinLon, pinLat] = siteCoords || [targetLon, targetLat];
 
                     // Hourly AirNow Normalization: Map DB columns (MDA8O3_Txx, PM25_Txx, NO2_Txx) to tooltip keys
                     if (actualSrcId === "airnow_hourly" || actualSrcId.includes("hourly")) {
@@ -431,8 +442,8 @@ export async function handleAiToolCall(functionName, args) {
 
                     console.log("[AI-API Sync] Final Properties for Tooltip:", { finalProps, actualSrcId });
 
-                    highlightLocation([targetLon, targetLat], finalProps, actualSrcId);
-                    resultMessage = `[System] Moved map to [lat: ${targetLat}, lon: ${targetLon}] and highlighted (${actualSrcId}) using ${foundMetadata ? "full GeoJSON metadata" : "AI-provided metadata"}.`;
+                    highlightLocation([pinLon, pinLat], finalProps, actualSrcId);
+                    resultMessage = `[System] Moved map to [lat: ${pinLat}, lon: ${pinLon}] and highlighted (${actualSrcId}) using ${foundMetadata ? "full GeoJSON metadata" : "AI-provided metadata"}.`;
                 } else {
                     resultMessage = `[System Error] Missing lat or lon coordinates.`;
                 }
