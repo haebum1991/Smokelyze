@@ -50,6 +50,40 @@ export function formatAQSDisplay(rawAqs) {
   return `${norm.slice(0, 2)}-${norm.slice(2, 5)}-${norm.slice(5)}`;
 }
 
+// The app does not draw LaTeX, but the model sometimes writes it: "$\text{PM}_{2.5}$" -> "PM2.5"
+const LATEX_SYMBOLS = {
+  mu: "µ", times: "×", cdot: "·", pm: "±", approx: "≈", sim: "~", le: "≤", leq: "≤", ge: "≥", geq: "≥", lt: "<", gt: ">",
+  neq: "≠", Delta: "Δ", sigma: "σ", circ: "°", rightarrow: "→", to: "→", quad: " ", left: "", right: ""
+};
+const SUPERSCRIPTS = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺" };
+
+function latexToText(text) {
+  const convert = (whole, body) => {
+    // Money such as "$5 and $10" is not math
+    if (!/[\\_^{}]/.test(body) && !/^[A-Za-z](?:\S*|.*[=<>].*\S)$/.test(body)) return whole;
+    return body
+      .replace(/\\{2,}/g, "\\")
+      .replace(/\\([A-Za-z]+)( ?)/g, (m, name, space) => (name in LATEX_SYMBOLS ? LATEX_SYMBOLS[name] + (name === "mu" ? "" : space) : m))
+      .replace(/\\(?:text|mathrm|mathbf|mathit|textbf|textit|operatorname)\s*\{([^{}]*)\}/g, "$1")
+      .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1/$2")
+      .replace(/\\([A-Za-z]+)/g, "$1")
+      .replace(/\\[,;:! ]/g, " ")
+      .replace(/\^\{?([-+]?\d+)\}?/g, (m, n) => [...n].map(c => SUPERSCRIPTS[c]).join(""))
+      .replace(/\^\{?°\}?/g, "°")
+      .replace(/(^|[^A-Za-z\\])([A-Z][A-Za-z]{0,2})?_\{?(\d[\d.]*)\}?/g, "$1$2$3") // O_3, PM_{2.5}; Residual_{97.5} keeps "_"
+      .replace(/[{}]/g, "")
+      .replace(/\\([_%$&#])/g, "$1")
+      .replace(/ {2,}/g, " ")
+      .trim();
+  };
+  return text
+    .replace(/\t(?=(?:ext|imes)\b)/g, "\\t") // "\t" of "\text" that JSON read as a tab
+    .replace(/\$\$([\s\S]+?)\$\$/g, convert)
+    .replace(/\\\[([\s\S]+?)\\\]/g, convert)
+    .replace(/\\\((.+?)\\\)/g, convert)
+    .replace(/\$([^$\n]+)\$/g, convert);
+}
+
 function getEChartsThemeColors() {
   const style = getComputedStyle(document.documentElement);
   return {
@@ -1279,7 +1313,7 @@ async function handleCopilotCustomQuery(userQuery) {
     // Rich Markdown Formatter Helper
     const formatNarrativeMarkdown = (raw) => {
       if (!raw) return "";
-      let html = utils.ESML(raw);
+      let html = utils.ESML(latexToText(raw).replace(/`([^`\n]+)`/g, "$1"));
       // Markdown Tables (| col1 | col2 |)
       html = html.replace(/(?:(?:^|\n)\|[^\n]+\|\n\|(?:\s*[-:]+[-| :]*)\|\n(?:\|[^\n]+\|\n?)+)/gm, (match) => {
         const rows = match.trim().split("\n").map(r => r.trim()).filter(Boolean);
