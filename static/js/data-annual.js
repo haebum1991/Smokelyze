@@ -83,7 +83,7 @@ async function loadAnnualReports() {
         
     } catch (err) {
         console.error("Error loading data:", err);
-        const errHtml = `<tr><td colspan='3' style='text-align:center; color: var(--color-red); padding: 2rem;'>Error: ${err.message}</td></tr>`;
+        const errHtml = `<tr><td colspan='3' style='text-align:center; color: var(--color-error); padding: 2rem;'>Error: ${err.message}</td></tr>`;
         if (tablePM) tablePM.innerHTML = errHtml;
         if (tableO3_gam_v2) tableO3_gam_v2.innerHTML = errHtml;
     }

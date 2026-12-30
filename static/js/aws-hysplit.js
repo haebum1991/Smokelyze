@@ -162,7 +162,7 @@ function ensureHysplitModalInDOM() {
       <div class="MapPost-form-group">
         <label>Location (lon, lat):</label>
         <div id="InputHysplitLocation"
-          style="padding: 0.8rem; background: var(--color-bg-alt); color: var(--card-shadow); font-weight: bold; border-radius: var(--border-radius-0p8rem); font-family: monospace;">
+          style="padding: 0.8rem; background: var(--sidebar-widget-bg); color: var(--card-shadow); font-weight: bold; border-radius: var(--border-radius-0p8rem); font-family: monospace;">
         </div>
       </div>
 
@@ -258,7 +258,7 @@ function ensureHysplitModalInDOM() {
 
       <!-- Dispersion specific settings (hidden by default) -->
       <div id="HysplitDispersionGroup"
-        style="display: none; padding: 1rem; background: var(--color-bg-alt); border-radius: var(--border-radius-0p8rem); margin-top: 1rem; border: 0.1rem solid var(--border-main);">
+        style="display: none; padding: 1rem; background: var(--sidebar-widget-bg); border-radius: var(--border-radius-0p8rem); margin-top: 1rem; border: 0.1rem solid var(--border-main);">
         <h4 style="margin: 0 0 1rem 0; font-size: 1.6rem; color: var(--card-shadow);">Dispersion Parameters:</h4>
 
         <div class="MapPost-form-group-row">

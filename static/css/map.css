@@ -1595,8 +1595,7 @@ tr.stats-state-row-ca.show {
   margin: 0.5rem 0 !important;
 }
 
-.MapPost-item-summary,
-.WFnews-item-summary {
+.MapPost-item-summary {
   font-size: 1.4rem;
   line-height: 1.2;
   color: var(--text-main);

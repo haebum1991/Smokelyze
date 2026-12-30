@@ -1049,7 +1049,7 @@ function ensureAerscreenModalInDOM() {
         </div>
 
         <div id="InputAerscreenLocation"
-          style="padding: 0.8rem; background: var(--color-bg-alt); color: var(--card-shadow); font-weight: bold; border-radius: var(--border-radius-0p8rem); font-family: monospace;">
+          style="padding: 0.8rem; background: var(--sidebar-widget-bg); color: var(--card-shadow); font-weight: bold; border-radius: var(--border-radius-0p8rem); font-family: monospace;">
         </div>
         <input type="hidden" id="AerscreenSourceLon">
         <input type="hidden" id="AerscreenSourceLat">

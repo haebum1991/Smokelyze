@@ -37,12 +37,6 @@
   --z-FigurePage-toggle: 2000;
   --z-FigurePage-drawer: 2001;
 
-  /* z-Index: About page */
-  --z-projects-center-core: 10;
-  --z-projects-orbit-item: 5;
-  --z-projects-orbit-item-hover: 20;
-  --z-projects-modal-header: 10;
-  
   /* z-Index: Documents Page */
   --z-doc-toggle: 2000;
   --z-doc-sidebar: 2001;
@@ -64,10 +58,6 @@ body {
 
 html {
   font-size: 62.5%;
-}
-
-html.is-animating .transition-fade {
-  opacity: 0;
 }
 
 .header {
@@ -166,11 +156,6 @@ body,
 .auth-btn-guest {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-.transition-fade {
-  opacity: 1;
-  transition: opacity .25s ease;
 }
 
 h1,
@@ -418,22 +403,9 @@ img {
   color: var(--text-strong);
 }
 
-.archive-title {
-  font-size: 3.2rem;
-  margin-top: 3rem;
-}
-
 .archive-item {
   margin: 0.5rem 0 1.5rem;
   padding: 0;
-}
-
-.archive-item-date {
-  color: var(--text-soft);
-  font-size: 1.4rem;
-  padding: 0.5rem 0;
-  margin-top: 0.5rem;
-  display: block;
 }
 
 .archive-item-link {
@@ -1076,12 +1048,6 @@ body.page-about .sidebar {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-}
-
-@media (hover: hover) {
-  .auth-btn-close:hover {
-    opacity: 0.7;
-  }
 }
 
 .profile-group,

@@ -301,16 +301,18 @@ function createAiCopilotDOM() {
       right: 0;
       left: auto;
       transform: none;
-      width: 94vw;
-      max-width: 1400px;
+      /* A wider chat pushes the canvas to the left. At the screen edge the canvas gets narrower instead (down to 40rem). */
+      --copilot-width: clamp(34rem, var(--copilot-user-width, 45.5rem), 100vw - 40rem);
+      width: min(100vw, min(94vw, 1400px) + var(--copilot-width) - 45.5rem);
       height: calc(100vh - var(--header-height-total) - var(--footer-height));
       height: calc(100dvh - var(--header-height-total) - var(--footer-height));
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       background: var(--color-bg);
-      border-radius: var(--border-radius-0p8rem) 0 0 var(--border-radius-0p8rem);
       box-shadow: -0.4rem 0 2rem rgba(0, 0, 0, 0.25);
-      border: 0.1rem solid var(--border-main);
+      border-top: 0.1rem solid var(--card-shadow);
+      border-bottom: 0.1rem solid var(--card-shadow);
       overflow: visible;
       pointer-events: auto;
       animation: copilotModalFadeIn 0.3s ease-in-out;
@@ -346,7 +348,7 @@ function createAiCopilotDOM() {
       </button>
       
       <!-- Main Split View -->
-      <div style="flex: 1; display: flex; overflow: hidden; background: var(--color-bg); border-radius: var(--border-radius-0p8rem) 0 0 var(--border-radius-0p8rem);">
+      <div id="AiCopilotSplitView" style="flex: 1; display: flex; overflow: hidden; background: var(--color-bg);">
         
         <!-- Left: Dynamic Analysis Canvas (B) -->
         <div id="AiCopilotLeftCanvas" style="
@@ -354,6 +356,7 @@ function createAiCopilotDOM() {
           min-width: 0;
           display: flex;
           flex-direction: column;
+          border-left: 0.1rem solid var(--card-shadow);
           border-right: 0.1rem solid var(--border-main);
           background: var(--color-bg);
           overflow: hidden;
@@ -370,7 +373,7 @@ function createAiCopilotDOM() {
             background: var(--color-bg);
           ">
             <!-- Left: Back Button & Canvas Title -->
-            <div style="display: flex; align-items: center; gap: 0.8rem; z-index: 1;">
+            <div id="AiCopilotCanvasTitleBox" style="display: flex; align-items: center; gap: 0.8rem; z-index: 1;">
               <button id="AiCopilotBtnBackToChat" class="copilot-btn" style="
                 display: none;
                 align-items: center;
@@ -450,15 +453,19 @@ function createAiCopilotDOM() {
 
         <!-- Right: AI Copilot & Interactive Panel (A) -->
         <div id="AiCopilotRightPanel" style="
-          width: 44rem;
-          min-width: 44rem;
-          max-width: 44rem;
+          position: relative;
+          box-sizing: border-box;
+          width: var(--copilot-width);
+          padding-left: var(--drawer-resizer-width);
           flex-shrink: 0;
           display: flex;
           flex-direction: column;
           background: var(--color-bg);
         ">
-          
+
+          <!-- Drag handle for the chat width (PC only). Same style as the Statistical Tool: .drawer-resizer in map.css -->
+          <div class="drawer-resizer" id="AiCopilotResizer" role="separator" aria-orientation="vertical" aria-label="Copilot width. Use the left and right arrow keys." tabindex="0"></div>
+
           <!-- Studio Header -->
           <div style="
             padding: 1.2rem 1.5rem;
@@ -673,8 +680,18 @@ function createAiCopilotDOM() {
       color: var(--color-bg) !important;
     }
     #AiCopilotModalContainer.is-collapsed {
-      width: 44rem !important;
-      max-width: 90vw !important;
+      width: var(--copilot-width) !important;
+    }
+    #AiCopilotResizer {
+      left: 0;
+      right: auto;
+      z-index: auto;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #AiCopilotResizer:focus-visible, #AiCopilotResizer.is-dragging {
+      background-color: var(--accent-highlight);
     }
     #AiCopilotModalContainer.is-collapsed #AiCopilotLeftCanvas {
       display: none !important;
@@ -712,6 +729,17 @@ function createAiCopilotDOM() {
         transform: translateY(0);
       }
     }
+    /* Narrow canvas on PC: shorten the title before it reaches the plot pager in the center */
+    @media (min-width: 1025px) {
+      #AiCopilotCanvasTitleBox {
+        max-width: calc(50% - 7rem);
+      }
+      #AiCopilotCanvasTitle {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
     @media (max-width: 1024px) {
       #AiCopilotModalContainer {
         top: auto !important;
@@ -723,8 +751,12 @@ function createAiCopilotDOM() {
         height: 85vh !important;
         height: 85dvh !important;
         border-radius: var(--border-radius-0p8rem) var(--border-radius-0p8rem) 0 0 !important;
+        border: 0.1rem solid var(--border-main) !important;
         box-shadow: 0 -0.4rem 2rem rgba(0, 0, 0, 0.3) !important;
         animation: copilotSlideUpMobile 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      }
+      #AiCopilotSplitView {
+        border-radius: var(--border-radius-0p8rem) 0 0 var(--border-radius-0p8rem);
       }
       #AiCopilotModalContainer.is-collapsed {
         width: 100vw !important;
@@ -734,6 +766,7 @@ function createAiCopilotDOM() {
         width: 100% !important;
         min-width: 100% !important;
         max-width: 100% !important;
+        padding-left: 0 !important;
       }
       #AiCopilotLeftCanvas {
         display: none !important;
@@ -749,6 +782,7 @@ function createAiCopilotDOM() {
         display: flex !important;
         width: 100% !important;
         max-width: 100% !important;
+        border-left: none !important;
         border-right: none !important;
       }
       #AiCopilotModalContainer.is-mobile-canvas-view #AiCopilotBtnBackToChat {
@@ -763,6 +797,47 @@ function createAiCopilotDOM() {
 
   document.body.insertAdjacentHTML("beforeend", modalHtml);
   bindAiCopilotEvents();
+}
+
+// Drag (or arrow keys) to change the chat width. The limits are in the CSS of --copilot-width.
+function bindCopilotResizer(container) {
+  const resizer = document.getElementById("AiCopilotResizer");
+  const panel = document.getElementById("AiCopilotRightPanel");
+  const chartBox = document.getElementById("AiCopilotChartContainer");
+  if (!container || !resizer || !panel) return;
+
+  let grabOffset = 0;
+  const announceWidth = () => { // Share of the screen width (0-100) for screen readers
+    resizer.setAttribute("aria-valuenow", String(Math.round(panel.offsetWidth / window.innerWidth * 100)));
+  };
+  const setWidth = (px) => {
+    container.style.setProperty("--copilot-user-width", `${px / 10}rem`);
+    announceWidth();
+  };
+  resizer.addEventListener("focus", announceWidth);
+
+  resizer.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    grabOffset = e.clientX - panel.getBoundingClientRect().left;
+    resizer.setPointerCapture(e.pointerId);
+    resizer.classList.add("is-dragging");
+  });
+  resizer.addEventListener("pointermove", (e) => {
+    if (!resizer.hasPointerCapture(e.pointerId)) return;
+    setWidth(panel.getBoundingClientRect().right - (e.clientX - grabOffset));
+  });
+  resizer.addEventListener("lostpointercapture", () => resizer.classList.remove("is-dragging"));
+  resizer.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    setWidth(panel.offsetWidth + (e.key === "ArrowLeft" ? 20 : -20));
+  });
+
+  if (chartBox) {
+    new ResizeObserver(() => {
+      if (chartBox.clientWidth > 0) copilotState.activeChart?.resize();
+    }).observe(chartBox);
+  }
 }
 
 // ==========================================
@@ -807,6 +882,8 @@ function bindAiCopilotEvents() {
     e.stopPropagation();
     document.getElementById("AiCopilotModalContainer")?.classList.remove("is-mobile-canvas-view");
   });
+
+  bindCopilotResizer(modalContainer);
 
   // Model Selector Logic
   const modelBtn = document.getElementById("AiCopilotModelBtn");

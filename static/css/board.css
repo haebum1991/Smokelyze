@@ -52,24 +52,6 @@
     margin-bottom: 1rem;
 }
 
-.board-post-summary {
-    font-size: 1.5rem;
-    color: var(--text-main);
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.board-post-replies {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.3rem;
-    color: var(--text-muted);
-}
-
 .board-loading {
     padding: 4rem;
     text-align: center;
