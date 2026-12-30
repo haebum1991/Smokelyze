@@ -84,6 +84,21 @@ function latexToText(text) {
     .replace(/\$([^$\n]+)\$/g, convert);
 }
 
+// [text](https://...) and plain https://... -> clickable links. The input must already be escaped with ESML().
+function linksToHtml(escaped) {
+  const link = (url, text) =>
+    `<a href="${url.replace(/\*/g, "%2A")}" target="_blank" rel="noopener noreferrer" style="overflow-wrap: anywhere;">${text}</a>`; // "*" would be read as italics
+  return escaped.replace(
+    /\[([^\[\]\n]+)\]\((https?:\/\/(?:[^\s()|]|\([^\s()|]*\))+)\)|https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[!-~](?<![|*]))+/g,
+    (match, text, url) => {
+      if (url) return link(url, text);
+      // Punctuation after the address is not part of it
+      const plain = match.replace(match.includes("(") ? /[.,;:!?\]]+$/ : /[.,;:!?\])]+$/, "");
+      return link(plain, plain) + match.slice(plain.length);
+    }
+  );
+}
+
 function getEChartsThemeColors() {
   const style = getComputedStyle(document.documentElement);
   return {
@@ -1313,7 +1328,7 @@ async function handleCopilotCustomQuery(userQuery) {
     // Rich Markdown Formatter Helper
     const formatNarrativeMarkdown = (raw) => {
       if (!raw) return "";
-      let html = utils.ESML(latexToText(raw).replace(/`([^`\n]+)`/g, "$1"));
+      let html = linksToHtml(utils.ESML(latexToText(raw).replace(/`([^`\n]+)`/g, "$1")));
       // Markdown Tables (| col1 | col2 |)
       html = html.replace(/(?:(?:^|\n)\|[^\n]+\|\n\|(?:\s*[-:]+[-| :]*)\|\n(?:\|[^\n]+\|\n?)+)/gm, (match) => {
         const rows = match.trim().split("\n").map(r => r.trim()).filter(Boolean);
