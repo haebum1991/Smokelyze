@@ -501,14 +501,14 @@ async function waitForAuth() {
     return new Promise(resolve => {
         const check = () => {
             if (window.fbAuthReady) {
-                window.removeEventListener("authStateChanged", check);
+                document.removeEventListener("smokelyzeAuthChanged", check);
                 resolve(auth.currentUser);
             }
         };
-        window.addEventListener("authStateChanged", check);
+        document.addEventListener("smokelyzeAuthChanged", check);
         // Timeout as a fallback to prevent hanging the page (e.g. 5s)
         setTimeout(() => {
-            window.removeEventListener("authStateChanged", check);
+            document.removeEventListener("smokelyzeAuthChanged", check);
             resolve(auth.currentUser);
         }, 3000);
     });
@@ -863,7 +863,18 @@ function bindEventsLoaderHandler() {
     });
 
     // Auth listener moved here from loader.js (Facade)
-    window.addEventListener("authStateChanged", (e) => {
+    // The signal also comes once on every page load: refresh only when the user really changed
+    const verifiedUid = (user) => (user?.emailVerified ? user.uid : null);
+    let lastUid = window.fbAuthReady ? verifiedUid(auth.currentUser) : undefined;
+    document.addEventListener("smokelyzeAuthChanged", (e) => {
+        const uid = verifiedUid(e.detail.user);
+        const isFirst = lastUid === undefined;
+        if (isFirst || uid === lastUid) {
+            lastUid = uid;
+            return;
+        }
+        lastUid = uid;
+
         if (e.detail.user) {
             console.log("User logged in - refreshing all active sources.");
             updateAllActiveSources();

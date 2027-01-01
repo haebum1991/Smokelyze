@@ -242,6 +242,16 @@ function getInitials(name) {
     return initial.toUpperCase().substring(0, 5);
 }
 
+// Lets a friend who already knows this email find the member (group add). Other details stay private in smokelyze_users.
+async function saveEmailLookup(user, nickname) {
+    if (!user.email) return;
+    try {
+        await setDoc(doc(db, "smokelyze_user_by_email", user.email.toLowerCase()), { uid: user.uid, nickname: nickname || "" });
+    } catch (e) {
+        console.warn("Email lookup save failed (non-critical):", e.message);
+    }
+}
+
 async function recordUserHistory(user) {
     try {
         const userRef = doc(db, "smokelyze_users", user.uid);
@@ -269,6 +279,7 @@ async function recordUserHistory(user) {
             // Auth의 메타데이터에서 실제 가입 시간을 가져와 DB에 보관 (없을 때만 저장)
             ...(!userSnap.exists() ? { createdAt: user.metadata.creationTime || new Date().toISOString() } : {})
         }, { merge: true });
+        await saveEmailLookup(user, currentNickname);
 
         // Login logging is now handled by Firebase Analytics (BigQuery export enabled, as of 2026-03-04)
         // const logKey = `logged_${user.uid}_${new Date().toISOString().split("T")[0]}`;
@@ -514,8 +525,12 @@ async function syncGroupAccess(targetUid, action = "add") {
 
 async function addGroupMember() {
     if (!groupInputEl) return;
-    const targetUidInput = groupInputEl.value.trim();
-    if (!targetUidInput) return;
+    const targetEmail = groupInputEl.value.trim().toLowerCase();
+    if (!targetEmail) return;
+    if (!/^[^\s@/]+@[^\s@/]+$/.test(targetEmail)) {
+        alert("Please enter your friend's email address.");
+        return;
+    }
 
     const user = auth.currentUser;
     if (!user) return;
@@ -524,23 +539,28 @@ async function addGroupMember() {
     groupAddBtn.innerText = "...";
 
     try {
-        if (targetUidInput === user.uid) {
+        if (targetEmail === (user.email || "").toLowerCase()) {
             alert("You cannot add yourself.");
             return;
         }
 
-        const userRef = doc(db, "smokelyze_users", targetUidInput);
+        const userRef = doc(db, "smokelyze_user_by_email", targetEmail);
         const userSnap = await getDoc(userRef);
 
         if (!userSnap.exists()) {
-            alert("User not found with ID: " + targetUidInput);
+            alert("No Smokelyze member found with this email: " + targetEmail);
             return;
         }
 
         const data = userSnap.data();
-        const targetUser = { uid: userSnap.id, nickname: data.nickname, email: data.email };
+        const targetUser = { uid: data.uid, nickname: data.nickname || "", email: targetEmail };
 
         const myRef = doc(db, "smokelyze_users", user.uid);
+        const mySnap = await getDoc(myRef);
+        if ((mySnap.data()?.mygroup || []).some(m => m.uid === targetUser.uid)) {
+            alert("This user is already in your group.");
+            return;
+        }
         await updateDoc(myRef, { mygroup: arrayUnion(targetUser) });
         
         // 동기화는 부가 작업이므로 실패해도 멤버 추가 자체는 성공으로 처리합니다.
@@ -621,6 +641,7 @@ if (profileSaveBtn) {
             };
 
             await updateDoc(doc(db, "smokelyze_users", user.uid), updateData);
+            await saveEmailLookup(user, nick);
             sessionStorage.setItem("userRole", userRole || "");
 
             if (profileMsg) {

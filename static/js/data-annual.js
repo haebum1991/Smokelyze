@@ -186,7 +186,7 @@ window.downloadReport = downloadReport;
 
 // Global Event Listeners
 window.addEventListener("tabOpenAnnual", () => loadAnnualReports());
-window.addEventListener("authStateChanged", () => {
+document.addEventListener("smokelyzeAuthChanged", () => {
     // Only refresh if the annual tab is currently active
     if (document.getElementById("annual")?.classList.contains("active")) {
         loadAnnualReports();

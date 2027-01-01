@@ -1503,7 +1503,7 @@ mgcv::plot.gam(gam_result$gam_model, pages = 1, residuals = TRUE, scale = 0, sha
     const syncAuth = (user) => {
       updateAuthButton(refs.runBtn, user, "Run GAM");
     };
-    window.addEventListener("authStateChanged", (e) => syncAuth(e.detail.user));
+    document.addEventListener("smokelyzeAuthChanged", (e) => syncAuth(e.detail.user));
     syncAuth(auth.currentUser);
 
   })();
