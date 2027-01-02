@@ -216,7 +216,7 @@ function renderDailyTimeSeriesPlot(theme, dsId, aqs, tableData) {
         const tr2 = {
             x: dates,
             y: sortedData.map(d => Number(d.smoke_m0p5m) === 1 ? d["PM2.5"] : null),
-            name: "Smoke day m0p5m (Y/N)", type: "scatter", mode: "markers",
+            name: "Smoke day (m0p5m) (Y/N)", type: "scatter", mode: "markers",
             hoverinfo: "skip"
         };
         applyTraceStyle(tr2, "scatter-smoke-marker-pm25-m0p5m", theme);
@@ -225,7 +225,7 @@ function renderDailyTimeSeriesPlot(theme, dsId, aqs, tableData) {
         const tr3 = {
             x: dates,
             y: sortedData.map(d => Number(d.smoke_m1p0m) === 1 ? d["PM2.5"] : null),
-            name: "Smoke day m1p0m (Y/N)", type: "scatter", mode: "markers",
+            name: "Smoke day (m1p0m) (Y/N)", type: "scatter", mode: "markers",
             hoverinfo: "skip"
         };
         applyTraceStyle(tr3, "scatter-smoke-marker-pm25-m1p0m", theme);

@@ -773,33 +773,33 @@ export const LAYER_TEMPLATES = [
     { duration: "daily", id: "resids-edm", field: "edm_MDA8O3_resids", breaks: BREAKS_RESI, colors: PALETTE_EPA, title: "Residuals (EDM)", decimals: 1, datasets: ["gam-v2", "gam-v2-pred"], unit: "ppb" },
 
     // --- Quantile Residuals ---
-    { duration: "daily", id: "resids-quant", field: "Quant_MDA8O3_resids", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "Residual quantile", decimals: 1, datasets: ["gam-v2", "gam-v1", "epa-ember", "gam-v2-pred"], unit: "%" },
-    { duration: "daily", id: "resids-quant-edm", field: "edm_Quant_MDA8O3_resids", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "Residual quantile (EDM)", decimals: 1, datasets: ["gam-v2", "gam-v2-pred"], unit: "%" },
+    { duration: "daily", id: "resids-quant", field: "Quant_MDA8O3_resids", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "Residual-quantile", decimals: 1, datasets: ["gam-v2", "gam-v1", "epa-ember", "gam-v2-pred"], unit: "%" },
+    { duration: "daily", id: "resids-quant-edm", field: "edm_Quant_MDA8O3_resids", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "Residual-quantile (EDM)", decimals: 1, datasets: ["gam-v2", "gam-v2-pred"], unit: "%" },
 
     // --- PM2.5 ---
     { duration: "daily", id: "pm25-obs", field: "PM2.5", breaks: BREAKS_PM, colors: PALETTE_EPA, title: "Obs PM2.5", decimals: 1, datasets: ["gam-v2", "gam-v1", "pm-cbsa", "gam-v2-pred", "pm-cbsa-pred"], unit: "ug m⁻³" },
 
-    { duration: "daily", id: "pm25-smoke-m0p5m", field: "smoke_PM2.5_m0p5m", breaks: BREAKS_SMOKE_PM, colors: PALETTE_SMOKE_PM, title: "Smoke PM2.5 m0p5m", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
-    { duration: "daily", id: "pm25-smoke-m1p0m", field: "smoke_PM2.5_m1p0m", breaks: BREAKS_SMOKE_PM, colors: PALETTE_SMOKE_PM, title: "Smoke PM2.5 m1p0m", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
+    { duration: "daily", id: "pm25-smoke-m0p5m", field: "smoke_PM2.5_m0p5m", breaks: BREAKS_SMOKE_PM, colors: PALETTE_SMOKE_PM, title: "Smoke PM2.5 (m0p5m)", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
+    { duration: "daily", id: "pm25-smoke-m1p0m", field: "smoke_PM2.5_m1p0m", breaks: BREAKS_SMOKE_PM, colors: PALETTE_SMOKE_PM, title: "Smoke PM2.5 (m1p0m)", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
 
     // --- PM2.5 Quantiles ---
-    { duration: "daily", id: "pm25-quant", field: "Quant_PM2.5", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "PM2.5 quantile", decimals: 1, datasets: ["gam-v2", "gam-v1", "pm-cbsa", "gam-v2-pred", "pm-cbsa-pred"], unit: "%" },
+    { duration: "daily", id: "pm25-quant", field: "Quant_PM2.5", breaks: BREAKS_QUANT, colors: PALETTE_EPA, title: "PM2.5-quantile", decimals: 1, datasets: ["gam-v2", "gam-v1", "pm-cbsa", "gam-v2-pred", "pm-cbsa-pred"], unit: "%" },
 
     // --- PM2.5 Crit ---
     { duration: "daily", id: "pm25-crit", field: "PM2.5_Crit", breaks: BREAKS_PM_CRIT, colors: PALETTE_EPA, title: "PM2.5-crit", decimals: 2, datasets: ["gam-v2", "gam-v1", "gam-v2-pred"], unit: "ug m⁻³" },
-    { duration: "daily", id: "pm25-crit-m0p5m", field: "PM2.5_Crit_m0p5m", breaks: BREAKS_PM_CRIT, colors: PALETTE_EPA, title: "PM2.5-crit m0p5m", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
-    { duration: "daily", id: "pm25-crit-m1p0m", field: "PM2.5_Crit_m1p0m", breaks: BREAKS_PM_CRIT, colors: PALETTE_EPA, title: "PM2.5-crit m1p0m", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
+    { duration: "daily", id: "pm25-crit-m0p5m", field: "PM2.5_Crit_m0p5m", breaks: BREAKS_PM_CRIT, colors: PALETTE_EPA, title: "PM2.5-crit (m0p5m)", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
+    { duration: "daily", id: "pm25-crit-m1p0m", field: "PM2.5_Crit_m1p0m", breaks: BREAKS_PM_CRIT, colors: PALETTE_EPA, title: "PM2.5-crit (m1p0m)", decimals: 2, datasets: ["pm-cbsa", "pm-cbsa-pred"], unit: "ug m⁻³" },
 
     // --- Meteo (TMAX, SRAD) ---
     { duration: "daily", id: "tmax", field: function (ds) { return ds.includes("gam-v2") || ds.includes("gam_v2") ? "T2MAX" : "TMAX"; }, breaks: function (ds) { return ds.includes("gam-v2") || ds.includes("gam_v2") ? BREAKS_T2MAX : BREAKS_TMAX; }, colors: PALETTE_EPA, title: "TMAX", decimals: 1, datasets: ["gam-v2", "gam-v1", "gam-v2-pred"], unit: function (ds) { return ds.includes("gam-v2") || ds.includes("gam_v2") ? "K" : "°C"; } },
     { duration: "daily", id: "srad", field: "SRAD", breaks: BREAKS_SRAD, colors: PALETTE_EPA, title: "SRAD", decimals: 1, datasets: ["gam-v2", "gam-v1", "gam-v2-pred"], unit: "W m⁻²" },
 
     // --- Smoke day (Binary) ---
-    { duration: "daily", id: "smokeday", field: "smoke", breaks: BREAKS_BIN, colors: PALETTE_BIN_1, title: (ds) => ds === "epa-ember" ? "Day with SMO > 0" : "Smoke Day (SMD)", labelParams: LABEL_BIN, decimals: 0, datasets: ["gam-v2", "gam-v1", "epa-ember", "gam-v2-pred"], cal_type: "count", unit: "" },
+    { duration: "daily", id: "smokeday", field: "smoke", breaks: BREAKS_BIN, colors: PALETTE_BIN_1, title: (ds) => ds === "epa-ember" ? "Day with SMO > 0" : "Smoke day (SMD)", labelParams: LABEL_BIN, decimals: 0, datasets: ["gam-v2", "gam-v1", "epa-ember", "gam-v2-pred"], cal_type: "count", unit: "" },
     { duration: "daily", id: "smokeday-975", field: "smoke_p975", breaks: BREAKS_BIN, colors: PALETTE_BIN_2, title: "SMO > 97.5th", labelParams: LABEL_BIN, decimals: 0, datasets: ["gam-v2", "gam-v1", "gam-v2-pred"], cal_type: "count", unit: "" },
     { duration: "daily", id: "smokeday-975-edm", field: "edm_smoke_p975", breaks: BREAKS_BIN, colors: PALETTE_BIN_3, title: "SMO > 97.5th (EDM)", labelParams: LABEL_BIN, decimals: 0, datasets: ["gam-v2", "gam-v2-pred"], cal_type: "count", unit: "" },
-    { duration: "daily", id: "smokeday-m0p5m", field: "smoke_m0p5m", breaks: BREAKS_BIN, colors: PALETTE_BIN_1, title: "Smoke day (SMD) m0p5m", labelParams: LABEL_BIN, decimals: 0, datasets: ["pm-cbsa", "pm-cbsa-pred"], cal_type: "count", unit: "" },
-    { duration: "daily", id: "smokeday-m1p0m", field: "smoke_m1p0m", breaks: BREAKS_BIN, colors: PALETTE_BIN_2, title: "Smoke day (SMD) m1p0m", labelParams: LABEL_BIN, decimals: 0, datasets: ["pm-cbsa", "pm-cbsa-pred"], cal_type: "count", unit: "" },
+    { duration: "daily", id: "smokeday-m0p5m", field: "smoke_m0p5m", breaks: BREAKS_BIN, colors: PALETTE_BIN_1, title: "Smoke day (SMD) (m0p5m)", labelParams: LABEL_BIN, decimals: 0, datasets: ["pm-cbsa", "pm-cbsa-pred"], cal_type: "count", unit: "" },
+    { duration: "daily", id: "smokeday-m1p0m", field: "smoke_m1p0m", breaks: BREAKS_BIN, colors: PALETTE_BIN_2, title: "Smoke day (SMD) (m1p0m)", labelParams: LABEL_BIN, decimals: 0, datasets: ["pm-cbsa", "pm-cbsa-pred"], cal_type: "count", unit: "" },
 
     // --- Exceedance Cause (Combined: 0=None, 1=Not Smoke, 2=Smoke) ---
     // 0: Transparent, 1: Blue (#3399ff), 2: Red (#ff3333)

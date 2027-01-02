@@ -172,7 +172,7 @@ export function renderDailyScatter(containerId) {
         activeModelSource === "epa_ember" ||
         primarySource === "epa_ember"
     );
-    const smdLabelSuffix = isPmCbsaSource ? " m0p5m" : "";
+    const smdLabelSuffix = isPmCbsaSource ? " (m0p5m)" : "";
     const primarySmokeKey = isPmCbsaSource ? "smoke_m0p5m" : "smoke";
     const traces = [];
 

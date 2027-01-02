@@ -432,20 +432,20 @@ title: ""
           <label><input type="checkbox" id="layer-mda8-obs"> Obs MDA8 </label>
           <label><input type="checkbox" id="layer-mda8-pred"> Pred MDA8 </label>
           <label><input type="checkbox" id="layer-smo"> SMO </label>
-          <label><input type="checkbox" id="layer-resids"> Residual </label>
-          <label><input type="checkbox" id="layer-resids-quant"> Quant residual
+          <label><input type="checkbox" id="layer-resids"> Residuals </label>
+          <label><input type="checkbox" id="layer-resids-quant"> Residual-quantile
             <hr style="margin-top: 0.2rem; margin-bottom: 0.2rem;">
           </label>
 
           <label><input type="checkbox" id="layer-pm25-obs"> Obs PM2.5 </label>
-          <label><input type="checkbox" id="layer-pm25-quant"> Quant PM2.5 </label>
+          <label><input type="checkbox" id="layer-pm25-quant"> PM2.5-quantile </label>
           <label><input type="checkbox" id="layer-pm25-crit"> PM2.5-crit </label>
 
-          <label><input type="checkbox" id="layer-pm25-crit-m0p5m"> PM2.5-crit m0p5m </label>
-          <label><input type="checkbox" id="layer-pm25-crit-m1p0m"> PM2.5-crit m1p0m </label>
+          <label><input type="checkbox" id="layer-pm25-crit-m0p5m"> PM2.5-crit (m0p5m) </label>
+          <label><input type="checkbox" id="layer-pm25-crit-m1p0m"> PM2.5-crit (m1p0m) </label>
 
-          <label><input type="checkbox" id="layer-pm25-smoke-m0p5m"> Smoke PM2.5 m0p5m </label>
-          <label><input type="checkbox" id="layer-pm25-smoke-m1p0m"> Smoke PM2.5 m1p0m </label>
+          <label><input type="checkbox" id="layer-pm25-smoke-m0p5m"> Smoke PM2.5 (m0p5m) </label>
+          <label><input type="checkbox" id="layer-pm25-smoke-m1p0m"> Smoke PM2.5 (m1p0m) </label>
 
           <label>
             <hr style="margin-top: 0.2rem; margin-bottom: 0.2rem;"> <input type="checkbox" id="layer-tmax"> TMAX
@@ -457,8 +457,8 @@ title: ""
             Pred MDA8 (EDM)
           </label>
           <label><input type="checkbox" id="layer-smo-edm"> SMO (EDM) </label>
-          <label><input type="checkbox" id="layer-resids-edm"> Residual (EDM) </label>
-          <label><input type="checkbox" id="layer-resids-quant-edm"> Quant residual (EDM) </label>
+          <label><input type="checkbox" id="layer-resids-edm"> Residuals (EDM) </label>
+          <label><input type="checkbox" id="layer-resids-quant-edm"> Residual-quantile (EDM) </label>
 
           <label>
             <hr style="margin-top: 0.2rem; margin-bottom: 0.2rem;"> <input type="checkbox" id="layer-smokeday"> Smoke
@@ -469,15 +469,15 @@ title: ""
 
           <label>
             <hr style="margin-top: 0.2rem; margin-bottom: 0.2rem;"> <input type="checkbox" id="layer-smokeday-m0p5m">
-            Smoke day (SMD) m0p5m
+            Smoke day (SMD) (m0p5m)
           </label>
-          <label><input type="checkbox" id="layer-smokeday-m1p0m"> Smoke day (SMD) m1p0m </label>
+          <label><input type="checkbox" id="layer-smokeday-m1p0m"> Smoke day (SMD) (m1p0m) </label>
 
           <label><input type="checkbox" id="layer-ExcDays"> ExcDay </label>
           <label><input type="checkbox" id="layer-ExcDays-edm"> ExcDay (EDM) </label>
 
-          <label><input type="checkbox" id="layer-ExcDays-m0p5m"> ExcDay m0p5m </label>
-          <label><input type="checkbox" id="layer-ExcDays-m1p0m"> ExcDay m1p0m </label>
+          <label><input type="checkbox" id="layer-ExcDays-m0p5m"> ExcDay (m0p5m) </label>
+          <label><input type="checkbox" id="layer-ExcDays-m1p0m"> ExcDay (m1p0m) </label>
 
         </div>
       </details>
@@ -874,6 +874,7 @@ title: ""
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js" integrity="sha384-BQKzmHvQLMCAnL3UtDBA1Al5tFjsCz1wrMlIUA1wkzo14DYkRWjywW+p9pCj0cwd" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="module" src="/js/ui-analytics.js"></script>
 <script type="module" src="/js/ui-tsplot.js"></script>
+<script type="module" src="/js/evidence-card.js"></script>
 <script type="module" src="/js/fb-announcements-popup.js"></script>
 
 <!-- Quick Actions Menu -->
@@ -883,6 +884,7 @@ title: ""
     <button class="reply-btn-submit" id="MapPostBtnWrite" style="width: 100%;">Add MapPost</button>
     <button class="reply-btn-submit" id="MapPostBtnHysplit" style="width: 100%;">Run HYSPLIT</button>
     <button class="reply-btn-submit" id="MapPostBtnTSplot" style="width: 100%;">Time-Series Plot</button>
+    <button class="reply-btn-submit" id="MapPostBtnEED" style="display: none; width: 100%;">EED diagnosis</button>
     <button class="reply-btn-submit" id="MapPostBtnAerscreen">AERSCREEN</button>
     <button class="reply-btn-cancel" id="MapPostBtnClose" style="width: 100%;">Close</button>
   </div>

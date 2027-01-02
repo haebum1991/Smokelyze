@@ -1,13 +1,13 @@
 
-<h2>Smoke Day Identification</h2>
+<h2>Smoke day identification</h2>
 <p>Last Updated: 2026-07-24</p>
 <hr>
 
 <section id="smokeday-concept">
-    <h3>1. Definition of a Smoke Day</h3>
+    <h3>1. Definition of a Smoke day</h3>
     <p>
         Identifying the presence of surface-level smoke is the critical first
-        step. A <strong>"Smoke Day"</strong> is defined as the intersection of overhead smoke plumes detected
+        step. A <strong>"Smoke day"</strong> is defined as the intersection of overhead smoke plumes detected
         via satellite and abnormal ground-level PM2.5 concentrations (<strong style="color: var(--card-shadow);">Lee and
             Jaffe, 2024a; 2024b; 2025; Jaffe et al., 2026</strong>).
     </p>
@@ -27,7 +27,7 @@
     </p>
 
     <div class="doc-formula">
-        <strong>Smoke Day</strong> &nbsp;=&nbsp; (HMS == 1) &nbsp;&cap;&nbsp; (PM2.5 &nbsp;>&nbsp; PM2.5-criteria)
+        <strong>Smoke day</strong> &nbsp;=&nbsp; (HMS == 1) &nbsp;&cap;&nbsp; (PM2.5 &nbsp;>&nbsp; PM2.5-criteria)
     </div>
 
     <div class="doc-flow">
@@ -57,7 +57,7 @@
         </div>
     </div>
 
-    <pre><code># Smoke Day Identification (example R code)
+    <pre><code># Smoke day identification (example R code)
 df$smoke_m0p5m <- if_else(df$PM2.5 > df$PM2.5_Crit_m0p5m & df$HMS == 1, 1, 0)
 df$smoke_m1p0m <- if_else(df$PM2.5 > df$PM2.5_Crit_m1p0m & df$HMS == 1, 1, 0)</code></pre>
 </section>
@@ -93,11 +93,11 @@ df$smoke_m1p0m <- if_else(df$PM2.5 > df$PM2.5_Crit_m1p0m & df$HMS == 1, 1, 0)</c
             </tr>
             <tr>
                 <td><code>smoke_m0p5m</code></td>
-                <td>Smoke Day (Med+0.5MAD): 0 (Non-smoke day) or 1 (smoke day)</td>
+                <td>Smoke day (Med+0.5MAD): 0 (Non-smoke day) or 1 (smoke day)</td>
             </tr>
             <tr>
                 <td><code>smoke_m1p0m</code></td>
-                <td>Smoke Day (Med+1MAD): 0 (Non-smoke day) or 1 (smoke day)</td>
+                <td>Smoke day (Med+1MAD): 0 (Non-smoke day) or 1 (smoke day)</td>
             </tr>
             <tr>
                 <td><code>smoke_PM2.5_m0p5m</code></td>

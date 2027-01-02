@@ -129,11 +129,14 @@ onAuthStateChanged(auth, async (user) => {
         elements: [
             "MapBtnAnalytics",
             "AerscreenToggle",
-            "MapPostBtnAerscreen"
+            "MapPostBtnAerscreen",
+            "MapPostBtnEED" // The EED diagnosis button in the map popup is controlled in layers-tooltip.js
         ],
         drawers: [
             { id: "AnalyticsModalOverlay", close: (el) => el.style.display = "none" },
-            { id: "AerscreenDrawer", close: (el) => el.classList.remove("open") }
+            { id: "AerscreenDrawer", close: (el) => el.classList.remove("open") },
+            { id: "EvidenceCard", close: (el) => el.close() },
+            { id: "EvidenceWorkspace", close: (el) => el.close() }
         ]
     };
     

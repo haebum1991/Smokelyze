@@ -186,12 +186,6 @@
   status = 200
   force  = true
   
-[[redirects]]
-  from = "/api/tsplot"
-  to   = "/.netlify/functions/gcs-tsplot"
-  status = 200
-  force  = true
-
 # ---- Security & Caching rules ----
 
 # Apply Security Headers to ALL content

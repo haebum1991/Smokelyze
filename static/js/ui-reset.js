@@ -128,6 +128,7 @@ export function resetUIAndData() {
   document.dispatchEvent(new CustomEvent("smokelyze-reset-hysplit", { detail: { deleteHistory: false } }));
   document.dispatchEvent(new CustomEvent("smokelyze-reset-aerscreen"));
   document.dispatchEvent(new CustomEvent("smokelyze-reset-tsplot"));
+  document.dispatchEvent(new CustomEvent("smokelyze-reset-evidence"));
 }
 
 /**

@@ -384,11 +384,11 @@ export function generatePopupHTML(p, dataSource, isLocked) {
           <div style="${rowStyle}">Longitude: ${ESML(smartFmt(p["lon"], "lon", dataSource, 3))}</div>
           <div style="${rowStyle}">Latitude: ${ESML(smartFmt(p["lat"], "lat", dataSource, 3))}</div>
           <hr style="${hrStyle}">
-          <div style="${rowStyle}">Days with SMO > 0: ${ESML(smartFmt(p["smoke"], "smoke", dataSource))}</div>
+          <div style="${rowStyle}">Day with SMO > 0: ${ESML(smartFmt(p["smoke"], "smoke", dataSource))}</div>
           <hr style="${hrStyle}">
           ${renderPopupRow("Obs MDA8", "MDA8O3", p["MDA8O3"], dataSource)}
           ${renderPopupRow("Pred MDA8", "MDA8O3_pred", p["MDA8O3_pred"], dataSource)}
-          ${renderPopupRow("Residual", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
+          ${renderPopupRow("Residuals", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
           ${renderPopupRow("SMO", "SMO", p["SMO"], dataSource)}
           <hr style="${hrStyle}">`;
     } else if (dataSource === "pm_cbsa" || dataSource === "pm_cbsa_pred") {
@@ -399,15 +399,15 @@ export function generatePopupHTML(p, dataSource, isLocked) {
           <div style="${rowStyle}">Latitude: ${ESML(smartFmt(p["lat"], "lat", dataSource, 3))}</div>
           <hr style="${hrStyle}">
           <div style="${rowStyle}">HMS: ${ESML(smartFmt(p["smoke_m0p5m"], "smoke_m0p5m", dataSource) !== "0" || smartFmt(p["smoke_m1p0m"], "smoke_m1p0m", dataSource) !== "0" ? "1" : "0")}</div>
-          <div style="${rowStyle}">Smoke m0p5m: ${ESML(smartFmt(p["smoke_m0p5m"], "smoke_m0p5m", dataSource))}</div>
-          <div style="${rowStyle}">Smoke m1p0m: ${ESML(smartFmt(p["smoke_m1p0m"], "smoke_m1p0m", dataSource))}</div>
+          <div style="${rowStyle}">Smoke (m0p5m): ${ESML(smartFmt(p["smoke_m0p5m"], "smoke_m0p5m", dataSource))}</div>
+          <div style="${rowStyle}">Smoke (m1p0m): ${ESML(smartFmt(p["smoke_m1p0m"], "smoke_m1p0m", dataSource))}</div>
           <hr style="${hrStyle}">
           ${renderPopupRow("Obs PM2.5", "PM2.5", p["PM2.5"], dataSource)}
-          ${renderPopupRow("Quantile of PM2.5", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
-          ${renderPopupRow("PM2.5-Crit m0p5m", "PM2.5_Crit_m0p5m", p["PM2.5_Crit_m0p5m"], dataSource)}
-          ${renderPopupRow("PM2.5-Crit m1p0m", "PM2.5_Crit_m1p0m", p["PM2.5_Crit_m1p0m"], dataSource)}
-          ${renderPopupRow("Smoke PM2.5 m0p5m", "smoke_PM2.5_m0p5m", p["smoke_PM2.5_m0p5m"], dataSource)}
-          ${renderPopupRow("Smoke PM2.5 m1p0m", "smoke_PM2.5_m1p0m", p["smoke_PM2.5_m1p0m"], dataSource)}`;
+          ${renderPopupRow("PM2.5-quantile", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
+          ${renderPopupRow("PM2.5-crit (m0p5m)", "PM2.5_Crit_m0p5m", p["PM2.5_Crit_m0p5m"], dataSource)}
+          ${renderPopupRow("PM2.5-crit (m1p0m)", "PM2.5_Crit_m1p0m", p["PM2.5_Crit_m1p0m"], dataSource)}
+          ${renderPopupRow("Smoke PM2.5 (m0p5m)", "smoke_PM2.5_m0p5m", p["smoke_PM2.5_m0p5m"], dataSource)}
+          ${renderPopupRow("Smoke PM2.5 (m1p0m)", "smoke_PM2.5_m1p0m", p["smoke_PM2.5_m1p0m"], dataSource)}`;
     } else if (dataSource === "gam_v1") {
       bodyHtml += `
           <div style="${rowStyle}">AQS O3: ${ESML(p["AQS_O3"] || "NA")}</div>
@@ -420,14 +420,14 @@ export function generatePopupHTML(p, dataSource, isLocked) {
           <hr style="${hrStyle}">
           ${renderPopupRow("Obs MDA8", "MDA8O3", p["MDA8O3"], dataSource)}
           ${renderPopupRow("Pred MDA8", "MDA8O3_pred", p["MDA8O3_pred"], dataSource)}
-          ${renderPopupRow("Residual", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
-          ${renderPopupRow("Quantile of residual", "Quant_MDA8O3_resids", p.Quant_MDA8O3_resids, dataSource)}
+          ${renderPopupRow("Residuals", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
+          ${renderPopupRow("Residual-quantile", "Quant_MDA8O3_resids", p.Quant_MDA8O3_resids, dataSource)}
           ${renderPopupRow("SMO", "SMO", p["SMO"], dataSource)}
           <hr style="${hrStyle}">
           <div style="${rowStyle}">AQS PM: ${ESML(p["AQS_PM"] || "NA")}</div>
           ${renderPopupRow("Obs PM2.5", "PM2.5", p["PM2.5"], dataSource)}
-          ${renderPopupRow("Quantile of PM2.5", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
-          ${renderPopupRow("PM2.5-Crit", "PM2.5_Crit", p["PM2.5_Crit"], dataSource)}
+          ${renderPopupRow("PM2.5-quantile", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
+          ${renderPopupRow("PM2.5-crit", "PM2.5_Crit", p["PM2.5_Crit"], dataSource)}
           <hr style="${hrStyle}">
           ${renderPopupRow("TMAX", "TMAX", p["TMAX"], dataSource)}
           ${renderPopupRow("SRAD", "SRAD", p["SRAD"], dataSource)}`;
@@ -443,18 +443,18 @@ export function generatePopupHTML(p, dataSource, isLocked) {
           <hr style="${hrStyle}">
           ${renderPopupRow("Obs MDA8", "MDA8O3", p["MDA8O3"], dataSource)}
           ${renderPopupRow("Pred MDA8", "MDA8O3_pred", p["MDA8O3_pred"], dataSource)}
-          ${renderPopupRow("Residual", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
-          ${renderPopupRow("Quantile of residual", "Quant_MDA8O3_resids", p.Quant_MDA8O3_resids, dataSource)}
+          ${renderPopupRow("Residuals", "MDA8O3_resids", p["MDA8O3_resids"], dataSource)}
+          ${renderPopupRow("Residual-quantile", "Quant_MDA8O3_resids", p.Quant_MDA8O3_resids, dataSource)}
           ${renderPopupRow("SMO", "SMO", p["SMO"], dataSource)}
           ${renderPopupRow("Pred MDA8 (EDM)", "edm_MDA8O3_pred", p.edm_MDA8O3_pred, dataSource)}
-          ${renderPopupRow("Residual (EDM)", "edm_MDA8O3_resids", p.edm_MDA8O3_resids, dataSource)}
-          ${renderPopupRow("Quantile of residual (EDM)", "edm_Quant_MDA8O3_resids", p.edm_Quant_MDA8O3_resids, dataSource)}
+          ${renderPopupRow("Residuals (EDM)", "edm_MDA8O3_resids", p.edm_MDA8O3_resids, dataSource)}
+          ${renderPopupRow("Residual-quantile (EDM)", "edm_Quant_MDA8O3_resids", p.edm_Quant_MDA8O3_resids, dataSource)}
           ${renderPopupRow("SMO (EDM)", "edm_SMO", p.edm_SMO, dataSource)}
           <hr style="${hrStyle}">
           <div style="${rowStyle}">AQS PM: ${ESML(p["AQS_PM"] || "NA")}</div>
           ${renderPopupRow("Obs PM2.5", "PM2.5", p["PM2.5"], dataSource)}
-          ${renderPopupRow("Quantile of PM2.5", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
-          ${renderPopupRow("PM2.5-Crit", "PM2.5_Crit", p["PM2.5_Crit"], dataSource)}
+          ${renderPopupRow("PM2.5-quantile", "Quant_PM2.5", p["Quant_PM2.5"], dataSource)}
+          ${renderPopupRow("PM2.5-crit", "PM2.5_Crit", p["PM2.5_Crit"], dataSource)}
           <hr style="${hrStyle}">
           ${renderPopupRow("TMAX", "T2MAX", p["T2MAX"], dataSource)}
           ${renderPopupRow("SRAD", "SRAD", p["SRAD"], dataSource)}`;
@@ -464,7 +464,14 @@ export function generatePopupHTML(p, dataSource, isLocked) {
           <div style="${rowStyle};">(No additional details defined for this source)</div>`;
     }
 
-    return createMetaHeader() + bodyHtml;
+    // Opens the evidence workspace (evidence-card.js). Only the clicked (locked) popup can have a button.
+    // Premium and admin only: signin.js sets both flags
+    const isPaidOrAdmin = ["smokelyze_is_admin", "smokelyze_is_premium"].some(key => sessionStorage.getItem(key) === "true");
+    const hasEvidence = isPaidOrAdmin && ["gam_v2", "gam_v2_pred", "pm_cbsa", "pm_cbsa_pred"].includes(dataSource);
+    const evidenceBtn = isLocked && hasEvidence ? `
+      <button type="button" class="evidence-btn action-review-evidence" style="width: 100%; margin: 0.6rem 0;" data-aqs="${ESML(p["AQS_O3"] || p["AQS_PM"])}" data-source="${ESML(dataSource)}">EED diagnosis</button>` : "";
+
+    return createMetaHeader() + evidenceBtn + bodyHtml;
 }
 
 

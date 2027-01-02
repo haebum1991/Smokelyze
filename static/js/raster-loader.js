@@ -189,7 +189,7 @@ function hexToRgb(hex) {
     ] : [0, 0, 0];
 }
 
-function getDisplayValue(sourceId, realValue) {
+export function getDisplayValue(sourceId, realValue) {
     const isTempo = sourceId.includes("tempo");
     const isTropomi = sourceId.includes("tropomi");
     const isHrrrColmd = sourceId.includes("hrrr-colmd");

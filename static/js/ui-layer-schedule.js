@@ -231,7 +231,7 @@ export const LAYER_SCHEDULE_REGISTRY = [
             },
             {
                 id: "epa-ember",
-                title: "EPA EMBER (Simon et al., 2024)",
+                title: "EPA EMBER (Simon et al., 2025)",
                 cycleType: "As-Available",
                 utcHours: [],
                 cycleLabel: "-",

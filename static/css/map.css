@@ -2396,6 +2396,8 @@ body.map-tut-active .maplibregl-ctrl-bottom-left {
   margin-bottom: 1rem;
 }
 
+.drawer-help-body hr { margin: 1rem 0; }
+
 .drawer-help-body b,
 .drawer-help-body strong {
   color: var(--card-shadow);
@@ -2575,3 +2577,163 @@ body.map-tut-active .maplibregl-ctrl-bottom-left {
   }
 }
 
+/* Smoke evidence card (evidence-card.js) */
+.evidence-btn {
+  min-height: 3.2rem;
+  padding: 0.4rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--card-shadow);
+  border: none;
+  border-radius: var(--border-radius-0p8rem);
+  cursor: pointer;
+}
+
+.evidence-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.evidence-btn:focus-visible,
+:is(#EvidenceCard, #EvidenceWorkspace) button:focus-visible {
+  outline: 0.3rem solid var(--accent-link);
+  outline-offset: 0.2rem;
+}
+
+:is(#EvidenceCard, #EvidenceWorkspace) {
+  font-size: 1.5rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  background: var(--color-bg);
+}
+
+/* Left half of the map, as high as the AI chat window. The other half stays a map (later: AI analysis) */
+#EvidenceWorkspace {
+  position: fixed;
+  z-index: var(--z-FigurePage-drawer);
+  inset: var(--header-height-total) auto auto 0;
+  box-sizing: border-box;
+  width: 50%;
+  height: calc(100dvh - var(--header-height-total) - var(--footer-height));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0.1rem solid var(--card-shadow);
+  border-left: none;
+}
+
+#EvidenceWorkspace[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+
+#EvidenceWorkspace .evidence-body {
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#EvidenceCard {
+  position: fixed;
+  z-index: calc(var(--z-MapTooltip) + 1); /* Below the layer panel and its button */
+  inset: var(--header-height-total) auto auto var(--toolbar-date-width); /* Same place as #MapTooltip */
+  width: 46rem;
+  max-height: calc(100dvh - var(--header-height-total) - var(--footer-height-total));
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0.1rem solid var(--card-shadow);
+  border-radius: var(--border-radius-0p8rem);
+  box-shadow: 0 0.6rem 2.4rem var(--shadow-strong);
+}
+
+body.FigurePage-drawer-open #EvidenceCard {
+  transform: translateX(calc(var(--FigurePage-drawer-width) - var(--toolbar-date-width)));
+}
+
+/* Both take the place of the site popup, which comes back when they are closed */
+body:has(:is(#EvidenceCard, #EvidenceWorkspace)[open]) #MapTooltip { visibility: hidden; }
+
+:is(#EvidenceCard, #EvidenceWorkspace) p { margin: 0; }
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-muted { font-size: 1.3rem; color: var(--text-muted); }
+
+/* Same accent as the values in #MapTooltip */
+:is(#EvidenceCard, #EvidenceWorkspace) :is(b, .evidence-caveat) { color: var(--card-shadow); }
+
+/* Same colors as the headers of the drawers */
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.6rem;
+  background: var(--card-shadow);
+  color: var(--color-bg);
+}
+
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-head :is(h2, button) { color: inherit; }
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-head button:focus-visible { outline-color: currentColor; outline-offset: -0.3rem; }
+
+:is(#EvidenceCard, #EvidenceWorkspace) h2 { margin: 0; font-size: 1.8rem; line-height: 1.25; }
+
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-body {
+  display: grid;
+  gap: 1.4rem;
+  padding: 1.4rem 1.6rem;
+}
+
+#EvidenceWorkspace .evidence-top { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+#EvidenceWorkspace .evidence-top .export-btn-csv { flex: none; }
+#EvidenceWorkspace hr { width: 100%; margin: 0; }
+#EvidenceWorkspace .evidence-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 1.2rem; margin: 0; font-size: 1.4rem; }
+#EvidenceWorkspace .evidence-info dt { color: var(--text-muted); }
+#EvidenceWorkspace .evidence-info dd { margin: 0; overflow-wrap: anywhere; }
+#EvidenceWorkspace .drawer-help-btn { display: inline-flex; margin: 0 0.4rem 0 0; vertical-align: middle; }
+
+:is(#EvidenceCard, #EvidenceWorkspace) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+}
+
+:is(#EvidenceCard, #EvidenceWorkspace) :is(th, td) {
+  padding: 0.7rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border: none;
+  border-bottom: 0.1rem solid var(--border-main);
+}
+
+:is(#EvidenceCard, #EvidenceWorkspace) thead th { font-size: 1.3rem; font-weight: 600; color: var(--text-strong); background: var(--sidebar-widget-bg); }
+:is(#EvidenceCard, #EvidenceWorkspace) tbody th { font-weight: 400; }
+#EvidenceWorkspace caption { padding: 0.7rem 0.4rem; text-align: left; font-size: 1.6rem; font-weight: 600; color: var(--card-shadow); }
+#EvidenceWorkspace :is(td, thead th + th) { padding-left: 1.2rem; }
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Thick lines: between the groups, under the header, and at the end of the table */
+#EvidenceWorkspace .evidence-group > * { border-top: max(2px, 0.2rem) solid var(--text-main); }
+#EvidenceWorkspace :is(thead th, tbody tr:last-child > *) { border-bottom: max(2px, 0.2rem) solid var(--text-main); }
+#EvidenceWorkspace .evidence-limit-help { display: flex; justify-content: space-between; align-items: start; gap: 0.6rem; }
+#EvidenceWorkspace .evidence-limit-help .drawer-help-btn { flex: none; margin: 0; padding: 0; }
+
+/* Mixed with the strong text color, so the green is readable on both themes */
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-yes { font-weight: 700; white-space: nowrap; color: color-mix(in srgb, var(--color-success) 55%, var(--text-strong)); }
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-no { color: var(--text-muted); }
+
+:is(#EvidenceCard, #EvidenceWorkspace) .evidence-foot {
+  padding: 1rem 1.6rem;
+  font-size: 1.3rem;
+  background: var(--sidebar-widget-bg);
+}
+
+@media (max-width: 1024px) {
+  /* Same place and width as the other drawers */
+  #EvidenceCard {
+    inset: calc(var(--header-height-total) + var(--toolbar-date-height)) auto auto 0;
+    width: var(--toolbar-date-width);
+    max-height: calc(100dvh - var(--header-height-total) - var(--toolbar-date-height) - var(--footer-height-total));
+  }
+
+  body.FigurePage-drawer-open #EvidenceCard { transform: none; }
+
+  #EvidenceWorkspace { width: 100%; } /* Too narrow for half of the map */
+}

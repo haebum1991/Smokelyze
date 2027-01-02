@@ -349,7 +349,6 @@ function openTSLayerPicker(lng, lat, layerList) {
 
 // TSPlot Controls DOM Elements
 const controlsEl = document.getElementById("TSplotControls");
-const rangeControlsEl = document.getElementById("TSplotRangeControls");
 const lookbackInput = document.getElementById("TSplotLookbackInput");
 const lookforwardInput = document.getElementById("TSplotLookforwardInput");
 const updateBtn = document.getElementById("TSplotUpdateBtn");
@@ -570,6 +569,22 @@ if (tzLocalBtn) {
 }
 
 /**
+ * Puts every hour (or day) of the range on the x-axis. One without data has a null value, so the line breaks there
+ */
+function fillTSGaps(points, { startDateStr, endDateStr }, queryDateStr, isDaily) {
+    const byTime = new Map(points.map(p => [p.date || `${queryDateStr} ${String(p.hour).padStart(2, "0")}:00`, p]));
+    const filled = [];
+    for (let t = Date.parse(startDateStr); t <= Date.parse(endDateStr); t += 86400000) {
+        const day = new Date(t).toISOString().slice(0, 10);
+        for (let hour = 0; hour < (isDaily ? 1 : 24); hour++) {
+            const date = isDaily ? day : `${day} ${String(hour).padStart(2, "0")}:00`;
+            filled.push({ value: null, displayValue: null, ...byTime.get(date), date });
+        }
+    }
+    return filled;
+}
+
+/**
  * Calculates start and end dates from a center date string and lookback/lookforward offsets
  */
 function calculateTSDates(centerDateStr, lookbackDays, lookforwardDays) {
@@ -608,10 +623,21 @@ function setTSPlotBtnSynced(isSynced) {
     }
 }
 
+// Days before and after the selected date. The PNG limits are the same as in raster.go of fetch_bg_request_go
+function getTSRangeLimits(type) {
+    if (type === "hourly_raster") return { defaultDays: 0, maxDays: 3 };
+    if (type === "airnow_hourly") return { defaultDays: 1, maxDays: 3 };
+    return { defaultDays: 4, maxDays: 15 };
+}
+
+function readTSRangeInputs() {
+    const { maxDays } = getTSRangeLimits(state.currentTSContext.activeConfig.type);
+    return [lookbackInput, lookforwardInput].map(input => Math.max(0, Math.min(maxDays, parseInt(input?.value, 10) || 0)));
+}
+
 function updateTSRangePreview() {
     if (!state.currentTSContext) return;
-    const lb = Math.max(0, Math.min(15, parseInt(lookbackInput?.value, 10) || 0));
-    const lf = Math.max(0, Math.min(15, parseInt(lookforwardInput?.value, 10) || 0));
+    const [lb, lf] = readTSRangeInputs();
     const dates = calculateTSDates(state.currentTSContext.queryDateStr, lb, lf);
     if (lbDateTextEl) lbDateTextEl.textContent = dates.startDateStr;
     if (lfDateTextEl) lfDateTextEl.textContent = dates.endDateStr;
@@ -650,8 +676,7 @@ if (updateBtn) {
         if (updateBtn.getAttribute("data-is-synced") === "true") {
             return;
         }
-        const lb = Math.max(0, Math.min(15, parseInt(lookbackInput?.value, 10) || 0));
-        const lf = Math.max(0, Math.min(15, parseInt(lookforwardInput?.value, 10) || 0));
+        const [lb, lf] = readTSRangeInputs();
         const currentLayerId = state.currentTSContext.activeConfig?.sourceId;
         showTSProfile(state.currentTSContext.lng, state.currentTSContext.lat, lb, lf, currentLayerId);
     });
@@ -1056,16 +1081,11 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
     let chartDateStr = selectedDateStr;
     let queryDateStr = selectedDateStr;
 
-    const isVectorDaily = activeConfig.isPoint;
     const isHourly = (activeConfig.type === "airnow_hourly" || activeConfig.type === "hourly_raster");
     const isDaily = !isHourly;
-    const isAirnowHourly = (activeConfig.type === "airnow_hourly");
 
     if (controlsEl) {
-        controlsEl.style.display = (isVectorDaily || isHourly) ? "flex" : "none";
-    }
-    if (rangeControlsEl) {
-        rangeControlsEl.style.display = isVectorDaily ? "flex" : "none";
+        controlsEl.style.display = "flex";
     }
     if (tzToggleGroup) {
         tzToggleGroup.style.display = isHourly ? "flex" : "none";
@@ -1099,6 +1119,23 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
         queryDateStr
     };
 
+    const { defaultDays, maxDays } = getTSRangeLimits(activeConfig.type);
+    let lookback = customLookback;
+    let lookforward = customLookforward;
+    if (lookback === null) {
+        [lookback, lookforward] = state.lastLayerType === activeConfig.type ? readTSRangeInputs() : [defaultDays, defaultDays];
+    }
+    state.lastLayerType = activeConfig.type;
+
+    [[lookbackInput, lookback], [lookforwardInput, lookforward]].forEach(([input, days]) => {
+        if (!input) return;
+        input.max = maxDays;
+        input.value = days;
+    });
+    const dates = calculateTSDates(queryDateStr, lookback, lookforward);
+    if (lbDateTextEl) lbDateTextEl.textContent = dates.startDateStr;
+    if (lfDateTextEl) lfDateTextEl.textContent = dates.endDateStr;
+
     // ==========================================
     // Server-side API Query (BigQuery / Cloud Run)
     // ==========================================
@@ -1113,7 +1150,8 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
         }
 
         let detectedStateCode = "";
-        let url = `/api/tsplot?date=${queryDateStr}&product=${activeConfig.productId}&lat=${lat}&lon=${lng}`;
+        // Rasters -> Cloud Run reads the PNG files of this location
+        let url = `/api/bg?mode=raster&date=${queryDateStr}&product=${activeConfig.productId}&lat=${lat}&lon=${lng}&lookback=${lookback}&lookforward=${lookforward}`;
         let locationLabel = `(${lng.toFixed(4)}, ${lat.toFixed(4)})`;
 
         // Vector point stations (AirNow Daily, AirNow Hourly, Model Predictions) -> Fast BigQuery TSPlot query
@@ -1152,24 +1190,6 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
             detectedStateCode = props.state || "";
             locationLabel = detectedStateCode ? `${siteName} (${aqs}), ${detectedStateCode}` : `${siteName} (${aqs})`;
 
-            const defaultVal = isAirnowHourly ? 1 : 4;
-
-            let lookback = customLookback;
-            let lookforward = customLookforward;
-
-            if (lookback === null) {
-                const isSameType = (state.lastLayerType === activeConfig.type);
-                lookback = isSameType ? (parseInt(lookbackInput?.value, 10) || defaultVal) : defaultVal;
-                lookforward = isSameType ? (parseInt(lookforwardInput?.value, 10) || defaultVal) : defaultVal;
-            }
-            state.lastLayerType = activeConfig.type;
-
-            if (lookbackInput) lookbackInput.value = lookback;
-            if (lookforwardInput) lookforwardInput.value = lookforward;
-            const dates = calculateTSDates(queryDateStr, lookback, lookforward);
-            if (lbDateTextEl) lbDateTextEl.textContent = dates.startDateStr;
-            if (lfDateTextEl) lfDateTextEl.textContent = dates.endDateStr;
-
             const queryParams = new URLSearchParams({
                 mode: "tsplot",
                 dataset: activeConfig.dataset,
@@ -1199,14 +1219,13 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
             return;
         }
 
-        const finalData = data.map(d => ({
+        const finalData = fillTSGaps(data.map(d => ({
             hour: d.hour,
             date: d.date,
             value: d.value,
             displayValue: getDisplayScale(activeConfig.sourceId, d.value)
-        }));
+        })), dates, queryDateStr, isDaily);
 
-        const isHourly = (activeConfig.type === "airnow_hourly" || activeConfig.type === "hourly_raster");
         if (tzToggleGroup) {
             tzToggleGroup.style.display = isHourly ? "flex" : "none";
         }
@@ -1222,25 +1241,23 @@ async function showTSProfile(lng, lat, customLookback = null, customLookforward 
         }
         updateTzToggleUI();
 
-        state.cachedProfileArgs = [finalData, activeConfig, localSelectedDateStr, chartDateStr, targetX, locationLabel, isDaily, isAirnowHourly];
+        state.cachedProfileArgs = [finalData, activeConfig, localSelectedDateStr, chartDateStr, targetX, locationLabel, isDaily];
 
         loadingEl.style.display = "none";
         chartContainer.style.display = "block";
 
-        renderChart(finalData, activeConfig, localSelectedDateStr, chartDateStr, targetX, locationLabel, isDaily, isAirnowHourly);
+        renderChart(...state.cachedProfileArgs);
 
-        if (isVectorDaily) {
-            state.activeLookback = (customLookback !== null) ? customLookback : (parseInt(lookbackInput?.value, 10) || 4);
-            state.activeLookforward = (customLookforward !== null) ? customLookforward : (parseInt(lookforwardInput?.value, 10) || 4);
-            setTSPlotBtnSynced(true);
-        }
+        state.activeLookback = lookback;
+        state.activeLookforward = lookforward;
+        setTSPlotBtnSynced(true);
 
         logUserAction("view", {
             dataset: "tsplot",
             layer: activeConfig?.sourceId || "",
             filename: `lon:${lng.toFixed(3)}_lat:${lat.toFixed(3)}`,
-            lookback: isVectorDaily ? state.activeLookback : "",
-            lookforward: isVectorDaily ? state.activeLookforward : ""
+            lookback,
+            lookforward
         });
 
     } catch (err) {
@@ -1257,7 +1274,7 @@ function showError(msg) {
     errorEl.style.display = "block";
 }
 
-function renderChart(data, activeConfig, localSelectedDateStr, utcDateStr, targetX, locationLabel, isDaily, isAirnowHourly) {
+function renderChart(data, activeConfig, localSelectedDateStr, utcDateStr, targetX, locationLabel, isDaily) {
     const dom = document.getElementById("TSplotChartContainer");
     dom.style.height = "100%";
     let chart = echarts.getInstanceByDom(dom);
@@ -1329,7 +1346,7 @@ function renderChart(data, activeConfig, localSelectedDateStr, utcDateStr, targe
     const titleText = isDaily
         ? `${displayName} Daily Profile`
         : `${displayName} Time-Series Plot`;
-    const subTitleText = isDaily || (isAirnowHourly && data.length > 24)
+    const subTitleText = isDaily || data.length > 24
         ? `Selected: ${localSelectedDateStr} at ${locationLabel}`
         : `${localSelectedDateStr} at ${locationLabel}`;
 
@@ -1443,8 +1460,8 @@ function renderChart(data, activeConfig, localSelectedDateStr, utcDateStr, targe
                 const [dateStr, timeStr] = parts;
                 const hour = parseInt(timeStr.split(":")[0], 10);
 
-                // Date label on midnight (00:00) OR at the very start of the chart (index === 0)
-                if (hour === 0 || index === 0) {
+                // Date label on midnight (00:00) OR at the very start of the chart (index === 0), unless midnight is too close
+                if (hour === 0 || (index === 0 && 24 - hour >= step)) {
                     return `${dateStr.slice(5)}
 ${String(hour).padStart(2, "0")}`;
                 }
@@ -1598,6 +1615,7 @@ ${String(hour).padStart(2, "0")}`;
                 data: yVals,
                 symbol: "circle",
                 symbolSize: 8,
+                showAllSymbol: true, // A point between two gaps has no line
                 cursor: "pointer",
                 itemStyle: {
                     color: primaryColor,

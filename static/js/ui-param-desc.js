@@ -19,7 +19,7 @@ export const DescData = {
         {
             id: "show-day-night",
             title: "Show Day/Night Shadow",
-            desc: "If enabled, a semi-transparent shadow representing the Earth's night hemisphere is overlaid on the map. <br><i>* Note</i>: This layer is active and visible only when viewing hourly datasets."
+            desc: "If enabled, a semi-transparent shadow representing the Earth's night hemisphere is overlaid on the map. <hr><b>* Note:</b> This layer is active and visible only when viewing hourly datasets."
         },
         {
             id: "show-na-values",
@@ -37,7 +37,7 @@ export const DescData = {
                   "<li><b>Light</b>: <a href='https://carto.com/basemaps/' target='_blank'>CARTO Light</a></li>" +
                   "<li><b>Topo</b>: <a href='https://opentopomap.org' target='_blank'>OpenTopoMap</a></li>" +
                   "<li><b>Vector</b>: 'Liberty' vector maps by <a href='https://openfreemap.org/' target='_blank'>OpenFreeMap</a></li></ul>" +
-                  "<br><i>* Note</i>: If the map suddenly turns into a <b>Grey Screen</b> or fails to load, your device may have exhausted its graphics memory limit. In this case, please immediately switch the map type to <b>Default or Light</b> to restore stability."
+                  "<hr><b>* Note:</b> If the map suddenly turns into a <b>Grey Screen</b> or fails to load, your device may have exhausted its graphics memory limit. In this case, please immediately switch the map type to <b>Default or Light</b> to restore stability."
         },
         {
             id: "InputHysplitDuration",
@@ -67,7 +67,7 @@ export const DescData = {
         {
             id: "InputHysplitRate",
             title: "Release Rate (kg hr-1)",
-            desc: "Rate of mass emission of the pollutant per hour. <br><i>* Note</i>: In HYSPLIT READY, this is equivalent to the <b>Release Quantity (kg)</b> divided by the <b>Release Duration (hr)</b>."
+            desc: "Rate of mass emission of the pollutant per hour. <hr><b>* Note:</b> In HYSPLIT READY, this is equivalent to the <b>Release Quantity (kg)</b> divided by the <b>Release Duration (hr)</b>."
         },
         {
             id: "InputHysplitReleaseDuration",
@@ -215,8 +215,8 @@ export const DescData = {
         {
             id: "airnow-daily-mda8",
             title: "Obs MDA8",
-            desc: "<b>Obs MDA8</b> provides the maximum daily 8-hour average ozone concentrations from the US EPA AirNow network. " +
-                  "MDA8 is the primary metric used for ozone air quality standards and health assessments. " +
+            desc: "<b>Obs MDA8</b> provides the maximum daily 8-hour average O3 concentrations from the US EPA AirNow network. " +
+                  "MDA8 is the primary metric used for O3 air quality standards and health assessments. " +
                   "<br><ul><li>Update cycle: <b>Daily</b> (at 9 UTC)</li>" +
                   "<li>In our app, <b>" +
                   "this data is available starting from 2018-07-18. </b></li>" +
@@ -235,8 +235,8 @@ export const DescData = {
         {
             id: "airnow-hourly-ozone",
             title: "Obs O3 (hourly)",
-            desc: "<b>Obs O3 (hourly)</b> provides real-time hourly ground-level ozone (O3) concentrations from the US EPA AirNow network. " +
-                  "Ground-level ozone is formed by chemical reactions between pollutants and sunlight, often exacerbated by wildfire emissions. " +
+            desc: "<b>Obs O3 (hourly)</b> provides real-time hourly ground-level O3 concentrations from the US EPA AirNow network. " +
+                  "Ground-level O3 is formed by chemical reactions between pollutants and sunlight, often exacerbated by wildfire emissions. " +
                   "<br><ul><li>Update cycle: <b>Every 6 hours</b> (at 3, 9, 15, 21 UTC)</li>" +
                   "<li>In our app, <b>" +
                   "this data is available starting from 2019-07-01. </b></li>" +
@@ -256,7 +256,7 @@ export const DescData = {
             id: "airnow-hourly-no2",
             title: "Obs NO2 (hourly)",
             desc: "<b>Obs NO2 (hourly)</b> provides real-time hourly nitrogen dioxide (NO2) concentrations from the US EPA AirNow network. " +
-                  "NO2 is a primary pollutant from combustion sources and is a key precursor to ozone and secondary particulate matter formation. " +
+                  "NO2 is a primary pollutant from combustion sources and is a key precursor to O3 and secondary particulate matter formation. " +
                   "<br><ul><li>Update cycle: <b>Every 6 hours</b> (at 3, 9, 15, 21 UTC)</li>" +
                   "<li>In our app, <b>" +
                   "this data is available starting from 2019-07-01. </b></li>" +
@@ -267,7 +267,7 @@ export const DescData = {
             title: "AirFuse O3 (hourly)",
             desc: "<b>US EPA AirNow Data Fusion (AirFuse) O3</b> starts with a geophysical model and adjusts it to match observations. " +
                 "The model (NOAA's Air Quality forecast) explicitly accounts for emissions, meteorology, and topography. " +
-                "AirFuse then bias-corrects the model by blending the accuracy of AirNow regulatory ozone monitors, interpolating point biases to every model grid centroid to produce blended continuous surface ozone contours in ppb." +
+                "AirFuse then bias-corrects the model by blending the accuracy of AirNow regulatory O3 monitors, interpolating point biases to every model grid centroid to produce blended continuous surface O3 contours in ppb." +
                 "<br><ul><li>Update cycle: <b>Every 6 hours</b> (at 3, 9, 15, 21 UTC)</li>" +
                 "<li>In our app, <b>" +
                 "this data is available starting from 2024-03-01. </b></li>" +
@@ -478,8 +478,8 @@ export const DescData = {
         {
             id: "geoscf-o3",
             title: "GEOS-CF-O3 (hourly)",
-            desc: "<b>NASA GEOS-CF Surface Ozone (O3)</b> provides hourly surface ozone concentrations from the NASA GMAO GEOS-CF (Composition Forecasting) model system coupled with the full GEOS-Chem tropospheric chemistry mechanism. " +
-                  "Ozone is reported in units of <b>ppb</b>. " +
+            desc: "<b>NASA GEOS-CF Surface O3</b> provides hourly surface O3 concentrations from the NASA GMAO GEOS-CF (Composition Forecasting) model system coupled with the full GEOS-Chem tropospheric chemistry mechanism. " +
+                  "O3 is reported in units of <b>ppb</b>. " +
                   "<br><ul><li>Update cycle: <b>Daily</b> (at 12 UTC)</li>" +
                   "<li>In our app, <b>this data is available starting from 2025-08-05 (v2)</b> (Original GEOS-CF resolution is 0.25&deg;, ~28 km).</li>" +
                   "<li>Due to our 24-hour retrospective data acquisition protocol, the dataset maintains a one-day latency, making the most current observations representative of D-2.</li>" +
@@ -620,9 +620,9 @@ export const DescData = {
             id: "research-o3-ember",
             title: "Research for smoke contribution to O3 using EMBER in the US",
             desc: "<ul><li><b>[EPA EMBER]</b>, data period: Apr-Sep, 2021-2025, study area: CONUS<ul>" +
-                  "<li>Simon, H., Beidler, J., Baker, K. R., Henderson, B. H., Fox, L., Misenis, C., Campbell, P., Vukovich, J., Possiel, N., and Eyth, A. (2024). " +
+                  "<li>Simon, H., Beidler, J., Baker, K. R., Henderson, B. H., Fox, L., Misenis, C., Campbell, P., Vukovich, J., Possiel, N., and Eyth, A. (2025). " +
                   "Expedited Modeling of Burn Events Results (EMBER): A Screening-Level Dataset of 2023 Ozone Fire Impacts in the US. " + 
-                  "<em>Data in Brief</em>, 57, 111208. " +
+                  "<em>Data in Brief</em>, 58, 111208. " +
                   "<a href='https://doi.org/10.1016/j.dib.2024.111208' target='_blank'>https://doi.org/10.1016/j.dib.2024.111208</a></li></ul></li></ul>"
         }
     ],
@@ -635,25 +635,25 @@ export const DescData = {
                   "<em>J. Geophys. Res.: Atmos.</em>, 130, e2025JD044088. " +
                   "<a href='https://doi.org/10.1029/2025JD044088' target='_blank'>https://doi.org/10.1029/2025JD044088</a>"
         },
-        { id: "mda8-obs", title: "Obs MDA8", desc: "Daily maximum 8-hour average O3 concentration (MDA8) observed at AQS monitoring sites" },
-        { id: "mda8-pred", title: "Pred MDA8", desc: "Predicted MDA8 from the Generalized Additive Model (GAM)" },
-        { id: "smo", title: "SMO", desc: "Smoke contribution to O3 (or Smoke O3, SMO), SMO is equal to Residual on smoke days (NA for non-smoke day)" },
-        { id: "resids", title: "Residual", desc: "The difference between observed and predicted MDA8 (Obs MDA8 - Pred MDA8) from GAM" },
-        { id: "resids-quant", title: "Quant residual", desc: "Estimated residual quantile based on non-smoke days" },
-        { id: "pm25-obs", title: "Obs PM2.5", desc: "Daily average PM2.5 concentration observed at AQS monitoring sites" },
-        { id: "pm25-quant", title: "Quant PM2.5", desc: "Estimated PM2.5 quantile based on HMS = 0 (non-overhead smoke plume cases) by month" },
-        { id: "pm25-crit", title: "PM2.5-crit", desc: "PM2.5-criteria using Med + 1.0 MAD method" },
+        { id: "mda8-obs", title: "Obs MDA8", desc: "The <b>highest 8-hour average O3 of the day (MDA8)</b>, measured at an EPA AQS site." },
+        { id: "mda8-pred", title: "Pred MDA8", desc: "The MDA8 O3 <b>expected on this day without smoke</b>. A statistical model (Generalized Additive Model, GAM), trained <b>only on non-smoke days</b> at each site, predicts it from weather, season, air transport, and satellite data." },
+        { id: "smo", title: "SMO", desc: "<b>Smoke O3</b>: the estimated O3 added by smoke. On <b>smoke days</b>, it equals the Residuals. On <b>non-smoke days</b>, it is shown as <b>\"NA\"</b>. <hr><b>* Note:</b> It is an estimate that includes model error, not a measurement." },
+        { id: "resids", title: "Residuals", desc: "<b>Obs MDA8 - Pred MDA8</b>, for every day. Positive means more O3 than expected." },
+        { id: "resids-quant", title: "Residual-quantile", desc: "The <b>percentile</b> of this day's Residuals in the distribution of Residuals on <b>non-smoke days</b> at the same site. For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ppb → %): the percentage of non-smoke days with a value lower than or equal to this day's. The limit of SMO > 97.5th is calculated in the opposite direction with <b>quantile()</b>, from a percentile to its value (97.5% → ppb)." },
+        { id: "pm25-obs", title: "Obs PM2.5", desc: "The <b>daily average PM2.5</b> (fine particles) measured at an EPA AQS site. If the O3 site has no PM2.5, the nearest site within 25 km is used." },
+        { id: "pm25-quant", title: "PM2.5-quantile", desc: "The <b>percentile</b> of this day's PM2.5 in the distribution of PM2.5 on <b>days without a smoke plume overhead (HMS = 0)</b>, for each site and month. For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ug m⁻³ → %): the percentage of HMS = 0 days with PM2.5 lower than or equal to this day's. For 2025 and later, those days come from a 5-year and 3-month rolling window <b>(5-yr & 3-mt rolling)</b>. See the <a href='/resrc/documents?doc=doc-pmcrit' target='_blank'>PM2.5-criteria document</a>." },
+        { id: "pm25-crit", title: "PM2.5-crit", desc: "The PM2.5 level used to identify smoke at the ground (PM2.5-criteria): <b>median + 1 MAD</b> (median absolute deviation, the typical spread) of <b>days without a smoke plume overhead (HMS = 0)</b>, for each site and month. <hr><b>* Note:</b> For 2025 and later, those days come from a 5-year and 3-month rolling window <b>(5-yr & 3-mt rolling)</b>. See the <a href='/resrc/documents?doc=doc-pmcrit' target='_blank'>PM2.5-criteria document</a>." },
         { id: "tmax", title: "TMAX", desc: "Daily maximum temperature (K) from MERRA-2" },
         { id: "srad", title: "SRAD", desc: "Daily mean surface shortwave solar flux (W m⁻²) from MERRA-2" },
-        { id: "mda8-pred-edm", title: "Pred MDA8 (EDM)", desc: "Predicted MDA8 from the Generalized Additive Model (GAM) (EDM version)" },
-        { id: "smo-edm", title: "SMO (EDM)", desc: "Smoke contribution to O3 (or Smoke O3, SMO), SMO is equal to Residual on smoke days (NA for non-smoke day) (EDM version)" },
-        { id: "resids-edm", title: "Residual (EDM)", desc: "The difference between observed and predicted MDA8 (Obs MDA8 - Pred MDA8) from GAM (EDM version)" },
-        { id: "resids-quant-edm", title: "Quant residual (EDM)", desc: "Estimated residual quantile based on non-smoke days (EDM version)" },
-        { id: "smokeday", title: "Smoke day (SMD)", desc: "Identified smoke day using HMS and PM2.5-criteria" },
-        { id: "smokeday-975", title: "SMO > 97.5th", desc: "[Smoke day] & [SMO > 97.5th percentile residual]" },
-        { id: "smokeday-975-edm", title: "SMO > 97.5th (EDM)", desc: "[Smoke day] & [SMO > 97.5th percentile residual] (EDM version)" },
-        { id: "ExcDays", title: "ExcDay", desc: "Exceedance days (> 70 ppb): <br> - with minimal SMO: not caused by smoke <br> - with significant SMO: caused by smoke (case with SMO > 97.5th percentile residual)" },
-        { id: "ExcDays-edm", title: "ExcDay (EDM)", desc: "Exceedance days (> 70 ppb) (EDM version): <br> - with minimal SMO: not caused by smoke <br> - with significant SMO: caused by smoke (case with SMO > 97.5th percentile residual)" }
+        { id: "mda8-pred-edm", title: "Pred MDA8 (EDM)", desc: "Pred MDA8 corrected by <b>Empirical Distribution Matching (EDM)</b>, because the model tends to predict high O3 too low." },
+        { id: "smo-edm", title: "SMO (EDM)", desc: "<b>Smoke O3</b>: the estimated O3 added by smoke. On <b>smoke days</b>, it equals the Residuals (EDM), and it is usually smaller (more conservative) than SMO when O3 is high. On <b>non-smoke days</b>, it is shown as <b>\"NA\"</b>. <hr><b>* Note:</b> It is an estimate that includes model error, not a measurement." },
+        { id: "resids-edm", title: "Residuals (EDM)", desc: "<b>Obs MDA8 - Pred MDA8 (EDM)</b>, for every day. Positive means more O3 than expected." },
+        { id: "resids-quant-edm", title: "Residual-quantile (EDM)", desc: "The <b>percentile</b> of this day's Residuals (EDM) in the distribution of Residuals (EDM) on <b>non-smoke days</b> at the same site. For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ppb → %): the percentage of non-smoke days with a value lower than or equal to this day's. The limit of SMO > 97.5th is calculated in the opposite direction with <b>quantile()</b>, from a percentile to its value (97.5% → ppb)." },
+        { id: "smokeday", title: "Smoke day (SMD)", desc: "A day when <b>both</b> are true: <br> - a satellite-detected smoke plume is over the site <b>(NOAA HMS = 1)</b> <br> - <b>Obs PM2.5 is above PM2.5-crit</b>" },
+        { id: "smokeday-975", title: "SMO > 97.5th", desc: "Smoke days with significant SMO: SMO is <b>above the 97.5th percentile</b> of the Residuals on non-smoke days at the same site. <hr><b>* Note:</b> The limit is calculated with <b>quantile()</b> in R, from a percentile to its value (97.5% → ppb). Only 2.5% of the non-smoke days have Residuals above this limit, so a value this high is rare without smoke. Residual-quantile is calculated in the opposite direction with <b>ecdf()</b> (ppb → %)." },
+        { id: "smokeday-975-edm", title: "SMO > 97.5th (EDM)", desc: "Smoke days with significant SMO (EDM): SMO (EDM) is <b>above the 97.5th percentile</b> of the Residuals (EDM) on non-smoke days at the same site. <hr><b>* Note:</b> The limit is calculated with <b>quantile()</b> in R, from a percentile to its value (97.5% → ppb). Only 2.5% of the non-smoke days have Residuals (EDM) above this limit, so a value this high is rare without smoke. Residual-quantile (EDM) is calculated in the opposite direction with <b>ecdf()</b> (ppb → %)." },
+        { id: "ExcDays", title: "ExcDay", desc: "<b>Exceedance days</b>: Obs MDA8 is <b>above 70 ppb</b>. <br> - <b>with significant SMO</b>: a smoke day with SMO > 97.5th <br> - <b>with minimal SMO</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." },
+        { id: "ExcDays-edm", title: "ExcDay (EDM)", desc: "<b>Exceedance days</b>: Obs MDA8 is <b>above 70 ppb</b>. <br> - <b>with significant SMO</b>: a smoke day with SMO > 97.5th (EDM) <br> - <b>with minimal SMO</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." }
     ],
     "desc-published-gam-v1": [
         {
@@ -664,19 +664,19 @@ export const DescData = {
                 "<em>Environ. Sci. Technol.</em>, 58(33), 14764–14774. " +
                 "<a href='https://doi.org/10.1021/acs.est.4c05870' target='_blank'>https://doi.org/10.1021/acs.est.4c05870</a>"
         },
-        { id: "mda8-obs", title: "Obs MDA8", desc: "Daily maximum 8-hour average O3 concentration (MDA8) observed at AQS monitoring sites" },
-        { id: "mda8-pred", title: "Pred MDA8", desc: "Predicted MDA8 from the Generalized Additive Model (GAM)" },
-        { id: "smo", title: "SMO", desc: "Smoke contribution to O3 (or Smoke O3, SMO), SMO is equal to Residual on smoke days (NA for non-smoke day)" },
-        { id: "resids", title: "Residual", desc: "The difference between observed and predicted MDA8 (Obs MDA8 - Pred MDA8) from GAM" },
-        { id: "resids-quant", title: "Quant residual", desc: "Estimated residual quantile based on non-smoke days" },
-        { id: "pm25-obs", title: "Obs PM2.5", desc: "Daily average PM2.5 concentration observed at AQS monitoring sites" },
-        { id: "pm25-quant", title: "Quant PM2.5", desc: "Estimated PM2.5 quantile based on HMS = 0 (non-overhead smoke plume cases) by month" },
-        { id: "pm25-crit", title: "PM2.5-crit", desc: "PM2.5-criteria using Med + 1.0 MAD method" },
+        { id: "mda8-obs", title: "Obs MDA8", desc: "The <b>highest 8-hour average O3 of the day (MDA8)</b>, measured at an EPA AQS site." },
+        { id: "mda8-pred", title: "Pred MDA8", desc: "The MDA8 O3 <b>expected on this day without smoke</b>. A statistical model (Generalized Additive Model, GAM), trained <b>only on non-smoke days</b> at each site, predicts it from weather, season, air transport, and satellite data." },
+        { id: "smo", title: "SMO", desc: "<b>Smoke O3</b>: the estimated O3 added by smoke. On <b>smoke days</b>, it equals the Residuals. On <b>non-smoke days</b>, it is shown as <b>\"NA\"</b>. <hr><b>* Note:</b> It is an estimate that includes model error, not a measurement." },
+        { id: "resids", title: "Residuals", desc: "<b>Obs MDA8 - Pred MDA8</b>, for every day. Positive means more O3 than expected." },
+        { id: "resids-quant", title: "Residual-quantile", desc: "The <b>percentile</b> of this day's Residuals in the distribution of Residuals on <b>non-smoke days</b> at the same site. For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ppb → %): the percentage of non-smoke days with a value lower than or equal to this day's. The limit of SMO > 97.5th is calculated in the opposite direction with <b>quantile()</b>, from a percentile to its value (97.5% → ppb)." },
+        { id: "pm25-obs", title: "Obs PM2.5", desc: "The <b>daily average PM2.5</b> (fine particles) measured at an EPA AQS site. If the O3 site has no PM2.5, the nearest site within 25 km is used." },
+        { id: "pm25-quant", title: "PM2.5-quantile", desc: "The <b>percentile</b> of this day's PM2.5 in the distribution of PM2.5 on <b>days without a smoke plume overhead (HMS = 0)</b>, for each site over the whole period (May-Sep, 2018-2023). For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ug m⁻³ → %): the percentage of HMS = 0 days with PM2.5 lower than or equal to this day's." },
+        { id: "pm25-crit", title: "PM2.5-crit", desc: "The PM2.5 level used to identify smoke at the ground (PM2.5-criteria): <b>mean + 1 standard deviation</b> of <b>days without a smoke plume overhead (HMS = 0)</b>, one value for each site." },
         { id: "tmax", title: "TMAX", desc: "Daily maximum temperature (°C) from IEM-ASOS" },
         { id: "srad", title: "SRAD", desc: "Daily mean surface shortwave solar flux (W m⁻²) from MERRA-2" },
-        { id: "smokeday", title: "Smoke day (SMD)", desc: "Identified smoke day using HMS and PM2.5-criteria" },
-        { id: "smokeday-975", title: "SMO > 97.5th", desc: "[Smoke day] & [SMO > 97.5th percentile residual]" },
-        { id: "ExcDays", title: "ExcDay", desc: "Exceedance days (> 70 ppb): <br> - with minimal SMO: not caused by smoke <br> - with significant SMO: caused by smoke (case with SMO > 97.5th percentile residual)" }
+        { id: "smokeday", title: "Smoke day (SMD)", desc: "A day when <b>both</b> are true: <br> - a satellite-detected smoke plume is over the site <b>(NOAA HMS = 1)</b> <br> - <b>Obs PM2.5 is above PM2.5-crit</b>" },
+        { id: "smokeday-975", title: "SMO > 97.5th", desc: "Smoke days with significant SMO: SMO is <b>above the 97.5th percentile</b> of the Residuals on non-smoke days at the same site. <hr><b>* Note:</b> The limit is calculated with <b>quantile()</b> in R, from a percentile to its value (97.5% → ppb). Only 2.5% of the non-smoke days have Residuals above this limit, so a value this high is rare without smoke. Residual-quantile is calculated in the opposite direction with <b>ecdf()</b> (ppb → %)." },
+        { id: "ExcDays", title: "ExcDay", desc: "<b>Exceedance days</b>: Obs MDA8 is <b>above 70 ppb</b>. <br> - <b>with significant SMO</b>: a smoke day with SMO > 97.5th <br> - <b>with minimal SMO</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." }
     ],
     "desc-published-pm-cbsa": [
         {
@@ -687,59 +687,99 @@ export const DescData = {
                 "<em>GeoHealth</em>, 10, e2025GH001576.<br> " +
                 "<a href='https://doi.org/10.1029/2025GH001576' target='_blank'>https://doi.org/10.1029/2025GH001576</a>"
         },
-        { id: "pm25-obs", title: "Obs PM2.5", desc: "Daily average PM2.5 concentration observed at AQS monitoring sites" },
-        { id: "pm25-quant", title: "Quant PM2.5", desc: "Estimated PM2.5 quantile based on HMS = 0 (non-overhead smoke plume cases) by month" },
-        { id: "pm25-crit-m0p5m", title: "PM2.5-crit m0p5m", desc: "PM2.5-criteria using Med + 0.5 MAD method (Criteria 1: m0p5m)" },
-        { id: "pm25-crit-m1p0m", title: "PM2.5-crit m1p0m", desc: "PM2.5-criteria using Med + 1.0 MAD method (Criteria 2: m1p0m)" },
-        { id: "pm25-smoke-m0p5m", title: "Smoke PM2.5 m0p5m", desc: "Smoke contribution to PM2.5 (Smoke PM2.5 = PM2.5 - PM2.5-criteria (Criteria 1: m0p5m))" },
-        { id: "pm25-smoke-m1p0m", title: "Smoke PM2.5 m1p0m", desc: "Smoke contribution to PM2.5 (Smoke PM2.5 = PM2.5 - PM2.5-criteria (Criteria 2: m1p0m))" },
-        { id: "smokeday-m0p5m", title: "Smoke day (SMD) m0p5m", desc: "Identified smoke day using HMS and PM2.5-criteria (Criteria 1: m0p5m)" },
-        { id: "smokeday-m1p0m", title: "Smoke day (SMD) m1p0m", desc: "Identified smoke day using HMS and PM2.5-criteria (Criteria 2: m1p0m)" },
-        { id: "ExcDays-m0p5m", title: "ExcDay m0p5m", desc: "Exceedance days (> 35 ug m⁻³) based on Criteria 1 (m0p5m): <br> - with smoke PM2.5=0: not caused by smoke <br> - with smoke PM2.5>0: caused by smoke" },
-        { id: "ExcDays-m1p0m", title: "ExcDay m1p0m", desc: "Exceedance days (> 35 ug m⁻³) based on Criteria 2 (m1p0m): <br> - with smoke PM2.5=0: not caused by smoke <br> - with smoke PM2.5>0: caused by smoke" }
+        { id: "pm25-obs", title: "Obs PM2.5", desc: "The <b>daily average PM2.5</b> (fine particles) measured at an EPA AQS site." },
+        { id: "pm25-quant", title: "PM2.5-quantile", desc: "The <b>percentile</b> of this day's PM2.5 in the distribution of PM2.5 on <b>days without a smoke plume overhead (HMS = 0)</b>, for each site and month. For example, 97.5% means the 97.5th percentile. <hr><b>* Note:</b> Calculated with <b>ecdf()</b> in R, from a value to its percentile (ug m⁻³ → %): the percentage of HMS = 0 days with PM2.5 lower than or equal to this day's. For 2025 and later, those days come from a 5-year and 3-month rolling window <b>(5-yr & 3-mt rolling)</b>. See the <a href='/resrc/documents?doc=doc-pmcrit' target='_blank'>PM2.5-criteria document</a>." },
+        { id: "pm25-crit-m0p5m", title: "PM2.5-crit (m0p5m)", desc: "The PM2.5 level used to identify smoke at the ground (PM2.5-criteria): <b>median + 0.5 MAD</b> (median absolute deviation, the typical spread) of <b>days without a smoke plume overhead (HMS = 0)</b>, for each site and month. <hr><b>* Note:</b> For 2025 and later, those days come from a 5-year and 3-month rolling window <b>(5-yr & 3-mt rolling)</b>. See the <a href='/resrc/documents?doc=doc-pmcrit' target='_blank'>PM2.5-criteria document</a>." },
+        { id: "pm25-crit-m1p0m", title: "PM2.5-crit (m1p0m)", desc: "The PM2.5 level used to identify smoke at the ground (PM2.5-criteria): <b>median + 1 MAD</b> (median absolute deviation, the typical spread) of <b>days without a smoke plume overhead (HMS = 0)</b>, for each site and month. <hr><b>* Note:</b> For 2025 and later, those days come from a 5-year and 3-month rolling window <b>(5-yr & 3-mt rolling)</b>. See the <a href='/resrc/documents?doc=doc-pmcrit' target='_blank'>PM2.5-criteria document</a>." },
+        { id: "pm25-smoke-m0p5m", title: "Smoke PM2.5 (m0p5m)", desc: "The estimated PM2.5 added by smoke: <b>Obs PM2.5 - PM2.5-crit (m0p5m)</b> on smoke days, and <b>0 on non-smoke days</b>." },
+        { id: "pm25-smoke-m1p0m", title: "Smoke PM2.5 (m1p0m)", desc: "The estimated PM2.5 added by smoke: <b>Obs PM2.5 - PM2.5-crit (m1p0m)</b> on smoke days, and <b>0 on non-smoke days</b>." },
+        { id: "smokeday-m0p5m", title: "Smoke day (SMD) (m0p5m)", desc: "<b>Probable smoke day</b>. A day when <b>both</b> are true: <br> - a satellite-detected smoke plume is over the site <b>(NOAA HMS = 1)</b> <br> - <b>Obs PM2.5 is above PM2.5-crit</b> (m0p5m)" },
+        { id: "smokeday-m1p0m", title: "Smoke day (SMD) (m1p0m)", desc: "<b>Highly probable smoke day</b>. A day when <b>both</b> are true: <br> - a satellite-detected smoke plume is over the site <b>(NOAA HMS = 1)</b> <br> - <b>Obs PM2.5 is above PM2.5-crit</b> (m1p0m)" },
+        { id: "ExcDays-m0p5m", title: "ExcDay (m0p5m)", desc: "<b>Exceedance days</b>: Obs PM2.5 is <b>above 35 ug m⁻³</b>. <br> - <b>with smoke PM2.5>0</b>: a smoke day (m0p5m) <br> - <b>with smoke PM2.5=0</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." },
+        { id: "ExcDays-m1p0m", title: "ExcDay (m1p0m)", desc: "<b>Exceedance days</b>: Obs PM2.5 is <b>above 35 ug m⁻³</b>. <br> - <b>with smoke PM2.5>0</b>: a smoke day (m1p0m) <br> - <b>with smoke PM2.5=0</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." }
     ],
     "desc-published-epa-ember": [
         {
           id: "citation",
           title: "Citation",
-          desc: "Simon, H., Beidler, J., Baker, K. R., Henderson, B. H., Fox, L., Misenis, C., Campbell, P., Vukovich, J., Possiel, N., and Eyth, A. (2024). " +
+          desc: "Simon, H., Beidler, J., Baker, K. R., Henderson, B. H., Fox, L., Misenis, C., Campbell, P., Vukovich, J., Possiel, N., and Eyth, A. (2025). " +
                 "Expedited Modeling of Burn Events Results (EMBER): A Screening-Level Dataset of 2023 Ozone Fire Impacts in the US. " +
-                "<em>Data in Brief</em>, 57, 111208. " +
-                "<a href='https://doi.org/10.1016/j.dib.2024.111208' target='_blank'>https://doi.org/10.1016/j.dib.2024.111208</a><br><br>" +
-                "<b>Note</b>: Since variable names in this dataset have been renamed to fit our application (Smokelyze), for the original dataset, " +
+                "<em>Data in Brief</em>, 58, 111208. " +
+                "<a href='https://doi.org/10.1016/j.dib.2024.111208' target='_blank'>https://doi.org/10.1016/j.dib.2024.111208</a>" +
+                "<hr><b>* Note:</b> Since variable names in this dataset have been renamed to fit our application (Smokelyze), for the original dataset, " +
                 "please see the detailed information: <a href='https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember' target='_blank'>https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember</a>"
         },
         {
           id: "mda8-obs",
           title: "Obs MDA8",
-          desc: "Monitored MDA8 Ozone (ppb):<br>" +
-                "Monitored MDA8 ozone. This data is based on ozone values available in AQS as of May 23, 2024 (data truncated to nearest whole number).<br><br>" +
+          desc: "The <b>highest 8-hour average O3 of the day (MDA8)</b>, measured at an EPA AQS site <b>(truncated to a whole number)</b>. " +
+                "<hr><b>* Note:</b> 2023 values are from AQS as of May 2024. 2025 values are from AQS as of March 16, 2026, and are preliminary.<br><br>" +
                 "Please see the detailed information: <a href='https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember' target='_blank'>https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember</a>"
         },
         {
           id: "mda8-pred",
           title: "Pred MDA8",
-          desc: "Modeled MDA8 Ozone (ppb): Base Simulation<br>" +
-                "Modeled MDA8 ozone from base EMBER simulation for the 36km grid cell in which the monitor is located (data truncated to nearest whole number).<br><br>" +
+          desc: "The MDA8 O3 simulated by EPA's chemical model (CMAQ) <b>with all fires included</b> (base simulation), for the 36 km grid cell of the site <b>(truncated to a whole number)</b>. " +
+                "<hr><b>* Note:</b> This differs from UW GAM, which predicts the MDA8 O3 expected without smoke.<br><br>" +
                 "Please see the detailed information: <a href='https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember' target='_blank'>https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember</a>"
         },
         {
           id: "smo",
           title: "SMO",
-          desc: "Modeled MDA8 Ozone Impacts from All Fires (ppb):<br>" +
-                "EMBER predictions of MDA8 ozone attributed to US and Canadian wild and prescribed fire emissions in the 36km grid cell in which the monitor is located (data rounded to nearest whole number).<br>" +
-                "Calculated as: [Modeled MDA8 Ozone (ppb): Base EMBER Simulation] - [Modeled MDA8 Ozone (ppb): Zero Fires Simulation].<br><br>" +
+          desc: "The <b>simulated MDA8 O3 from all wild and prescribed fires</b>, for the 36 km grid cell of the site <b>(rounded to a whole number)</b>. <br>" +
+                "Calculated as: <b>[model with all fires (base simulation)] - [model without fires (zero fires simulation)]</b>. " +
+                "<hr><b>* Note:</b> The fires are in the US, Canada, and Mexico (2023: US and Canada only). Obs MDA8 is not used, so it differs from SMO in UW GAM.<br><br>" +
                 "Please see the detailed information: <a href='https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember' target='_blank'>https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember</a>"
         },
         {
           id: "resids",
-          title: "Residual",
-          desc: "[Obs MDA8] - [Pred MDA8]<br>" +
-                "Calculated as: [Monitored MDA8 Ozone (ppb)] - [Modeled MDA8 Ozone (ppb): Base Simulation].<br><br>" +
+          title: "Residuals",
+          desc: "<b>Obs MDA8 - Pred MDA8</b>. Here it shows <b>model error, not smoke O3</b>, because Pred MDA8 already includes fires.<br><br>" +
                 "Please see the detailed information: <a href='https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember' target='_blank'>https://www.epa.gov/air-quality-analysis/expedited-modeling-burn-events-results-ember</a>"
         },
-        { id: "smokeday", title: "Day with SMO > 0", desc: "Identified days with SMO > 0 ppb (1: Yes, 0: No)" },
-        { id: "ExcDays", title: "ExcDay", desc: "Exceedance days (> 70 ppb): <br> - with minimal SMO: not caused by smoke <br> - with significant SMO (case with SMO > 0): caused by smoke" }
+        { id: "smokeday", title: "Day with SMO > 0", desc: "A day when the model shows O3 from fires <b>(SMO above 0 ppb)</b>. HMS and PM2.5 are not used." },
+        { id: "ExcDays", title: "ExcDay", desc: "<b>Exceedance days</b>: Obs MDA8 is <b>above 70 ppb</b>. <br> - <b>with significant SMO</b>: a day with SMO > 0 <br> - <b>with minimal SMO</b>: all other exceedance days <hr><b>* Note:</b> This is not an EPA decision." }
+    ],
+    // Only for the (?) buttons of the Smoke evidence table (evidence-card.js). The texts of the layers are above
+    "desc-evidence": [
+        {
+          id: "hrrr-colmd",
+          title: "HRRR-smokeVCD: hours with smoke",
+          desc: "The number of hours of the day when the NOAA HRRR model has smoke <b>in the air column above the site</b>. For example, <b>15 of 24 hr</b> means that 15 of the 24 hours have smoke." +
+                "<br><ul><li><b>Threshold</b>: 1 hour or more.</li>" +
+                "<li><b>Day</b>: the local day of the site. If the files of the last hours are not available yet, only the hours before them are counted (e.g., 2 of 17 hr).</li>" +
+                "<li><b>How it is calculated</b>: from the <b>8-bit PNG files</b> of the map, not from the original model files.</li>" +
+                "<li><b>Faint smoke may be missed</b>: each PNG is scaled to the highest value of that hour. When there is extreme smoke anywhere on the map, faint smoke at the site may be stored as 0 and is not counted. <b>\"No\" does not prove that there was no smoke.</b></li></ul>"
+        },
+        {
+          id: "hrrr-massden",
+          title: "HRRR-smoke8m: hours with smoke",
+          desc: "The number of hours of the day when the NOAA HRRR model has smoke <b>near the ground (8 m) at the site</b>. For example, <b>15 of 24 hr</b> means that 15 of the 24 hours have smoke." +
+                "<br><ul><li><b>Threshold</b>: 1 hour or more.</li>" +
+                "<li><b>Day</b>: the local day of the site. If the files of the last hours are not available yet, only the hours before them are counted (e.g., 2 of 17 hr).</li>" +
+                "<li><b>How it is calculated</b>: from the <b>8-bit PNG files</b> of the map, not from the original model files.</li>" +
+                "<li><b>Faint smoke may be missed</b>: each PNG is scaled to the highest value of that hour. When there is extreme smoke anywhere on the map, faint smoke at the site may be stored as 0 and is not counted. <b>\"No\" does not prove that there was no smoke.</b></li></ul>"
+        },
+        {
+          id: "geoscf-pm25oc",
+          title: "GEOS-CF-PM2.5OC: hours with organic carbon",
+          desc: "The number of hours of the day when the NASA GEOS-CF model has <b>organic carbon PM2.5 near the ground at the site</b>. For example, <b>15 of 24 hr</b> means that 15 of the 24 hours have a value." +
+                "<br><ul><li><b>Threshold</b>: 1 hour or more.</li>" +
+                "<li><b>Not only smoke</b>: organic carbon also comes from traffic, industry, and plants, so there are often values on days without smoke. <b>\"Yes\" alone does not prove wildfire smoke.</b></li>" +
+                "<li><b>Day</b>: the local day of the site. If the files of the last hours are not available yet, only the hours before them are counted (e.g., 2 of 17 hr).</li>" +
+                "<li><b>How it is calculated</b>: from the <b>8-bit PNG files</b> of the map, not from the original model files.</li>" +
+                "<li><b>Low values may be missed</b>: each PNG is scaled to the highest value of that hour. When there is extreme smoke anywhere on the map, low values at the site may be stored as 0 and are not counted.</li></ul>"
+        },
+        {
+          id: "goes-aod-east",
+          title: "GOES-AOD-East: daily mean around the site",
+          desc: "The mean Aerosol Optical Depth (AOD) <b>within 27.5 km of the site</b>, averaged over the hours of the local day with a value. For example, <b>0.15 (7 hr)</b> means a mean AOD of 0.15 from 7 hours. A higher AOD means more particles in the air column." +
+                "<br><ul><li><b>Threshold</b>: above 0.2. NOAA uses an AOD of 0.2 as the level of <b>background aerosol</b> when it evaluates smoke and dust detection from the same satellite instrument (<a href='https://www.nesdis.noaa.gov/s3/2025-12/ATBD_Enterprise_Aerosol_Detection_Product_v1.1_2024-03-18.pdf' target='_blank' rel='noopener'>NOAA ABI Aerosol Detection ATBD, 2024</a>, p. 11). So \"Yes\" means more particles than usual, <b>not always smoke</b>: dust and haze also raise AOD.</li>" +
+                "<li><b>Why 27.5 km</b>: half of the 55 km circle that is widely used to compare satellite AOD with ground sites (<a href='https://amt.copernicus.org/articles/5/913/2012/' target='_blank' rel='noopener'>Petrenko et al., 2012</a>, p. 915). It was also used to evaluate this AOD product (<a href='https://amt.copernicus.org/articles/13/5955/2020/' target='_blank' rel='noopener'>Zhang et al., 2020</a>, p. 5958).</li>" +
+                "<li><b>Hours used</b>: as in Zhang et al. (2020), an hour is used only if at least about 20% of the circle has a value.</li>" +
+                "<li><b>Missing hours</b>: there is no AOD at night or under clouds. Very thick smoke can also be removed as cloud, so <b>NA does not mean that there was no smoke</b>.</li>" +
+                "<li><b>How it is calculated</b>: from the <b>8-bit PNG files</b> of the map, so it may differ slightly from the original data.</li></ul>"
+        }
     ]
 };
 
